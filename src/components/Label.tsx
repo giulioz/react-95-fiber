@@ -3,8 +3,8 @@ import { WS_VISIBLE, WS_CHILD } from '../emulator95/constants';
 
 export function Label({ x, y, w, h, children }: { x: number; y: number; w: number; h: number; children: string | JSX.Element | (string | JSX.Element)[] }) {
   return (
-    <w95Window type='Static' params={WS_VISIBLE | WS_CHILD} x={x} y={y} w={w} h={h}>
+    <window wndClass='Static' dwStyle={WS_VISIBLE | WS_CHILD} X={x} Y={y} nWidth={w} nHeight={h}>
       {children}
-    </w95Window>
+    </window>
   );
 }

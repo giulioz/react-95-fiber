@@ -18,7 +18,9 @@ export function IconsViewer({ open, onClose }: { open: boolean; onClose?: () => 
 
       <Window title='All icons (moricons.dll)' w={256 + 30} h={256 + 20} open={open} onClose={onClose}>
         {open
-          ? new Array(100).fill(0).map((_, i) => <Icon iconFile='moricons.dll' iconId={i} x={10 + (i % 8) * 32} y={10 + Math.floor(i / 8) * 32} w={32} h={32} />)
+          ? new Array(100)
+              .fill(0)
+              .map((_, i) => <Icon iconFile='moricons.dll' iconId={i} x={10 + (i % 8) * 32} y={10 + Math.floor(i / 8) * 32} w={32} h={32} />)
           : null}
       </Window>
 

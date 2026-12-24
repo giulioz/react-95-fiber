@@ -1,3 +1,4 @@
+#include <string.h>
 // #include <stdlib.h>
 // #include <windows.h>
 // #include <windef.h>
@@ -16,13 +17,6 @@ typedef float FLOAT;
 typedef unsigned char BYTE;
 typedef int (*PROC)();
 
-const unsigned short GLBUS_PORT_OUT = 0x516;
-
-unsigned long __cdecl _inpw(unsigned short);
-unsigned long __cdecl _outpw(unsigned short, unsigned long);
-unsigned long __cdecl _inpd(unsigned short);
-unsigned long __cdecl _outpd(unsigned short, unsigned long);
-
 typedef unsigned int GLenum;
 typedef unsigned char GLboolean;
 typedef unsigned int GLbitfield;
@@ -39,1112 +33,1508 @@ typedef double GLdouble;
 typedef double GLclampd;
 typedef void GLvoid;
 
-DLLEXPORT void APIENTRY DllInitialize() { _outpw(GLBUS_PORT_OUT, 0); }
+#define GL_VENDOR 0x1F00
+#define GL_RENDERER 0x1F01
+#define GL_VERSION 0x1F02
+#define GL_EXTENSIONS 0x1F03
+
+#define Signal() _asm mov ax, 4 _asm mov dx, 0x504 _asm out dx, ax
+
+static char tempBuffer[4096];
+static char *tempBufferPtr = &tempBuffer[0];
+
+DLLEXPORT void APIENTRY DllInitialize() {
+  _asm mov ecx, 0;
+  _asm mov ebx, tempBufferPtr;
+  Signal();
+}
 DLLEXPORT GLint APIENTRY glDebugEntry(GLint unknown1, GLint unknown2) {
-  _outpw(GLBUS_PORT_OUT, 1);
+  _asm mov ecx, 1;
+  Signal();
   return 0;
 }
-DLLEXPORT void APIENTRY GlmfBeginGlsBlock() { _outpw(GLBUS_PORT_OUT, 2); }
-DLLEXPORT void APIENTRY GlmfCloseMetaFile() { _outpw(GLBUS_PORT_OUT, 3); }
-DLLEXPORT void APIENTRY GlmfEndGlsBlock() { _outpw(GLBUS_PORT_OUT, 4); }
-DLLEXPORT void APIENTRY GlmfEndPlayback() { _outpw(GLBUS_PORT_OUT, 5); }
-DLLEXPORT void APIENTRY GlmfInitPlayback() { _outpw(GLBUS_PORT_OUT, 6); }
-DLLEXPORT void APIENTRY GlmfPlayGlsRecord() { _outpw(GLBUS_PORT_OUT, 7); }
+DLLEXPORT void APIENTRY GlmfBeginGlsBlock() {
+  _asm mov ecx, 2;
+  Signal();
+}
+DLLEXPORT void APIENTRY GlmfCloseMetaFile() {
+  _asm mov ecx, 3;
+  Signal();
+}
+DLLEXPORT void APIENTRY GlmfEndGlsBlock() {
+  _asm mov ecx, 4;
+  Signal();
+}
+DLLEXPORT void APIENTRY GlmfEndPlayback() {
+  _asm mov ecx, 5;
+  Signal();
+}
+DLLEXPORT void APIENTRY GlmfInitPlayback() {
+  _asm mov ecx, 6;
+  Signal();
+}
+DLLEXPORT void APIENTRY GlmfPlayGlsRecord() {
+  _asm mov ecx, 7;
+  Signal();
+}
 
 DLLEXPORT void APIENTRY glAccum(GLenum op, GLfloat value) {
-  _outpw(GLBUS_PORT_OUT, 8);
+  _asm mov ecx, 8;
+  Signal();
 }
 DLLEXPORT void APIENTRY glAlphaFunc(GLenum func, GLclampf ref) {
-  _outpw(GLBUS_PORT_OUT, 9);
+  _asm mov ecx, 9;
+  Signal();
 }
 DLLEXPORT GLboolean APIENTRY glAreTexturesResident(GLsizei n,
                                                    const GLuint *textures,
                                                    GLboolean *residences) {
-  _outpw(GLBUS_PORT_OUT, 10);
+  _asm mov ecx, 10;
+  Signal();
 }
-DLLEXPORT void APIENTRY glArrayElement(GLint i) { _outpw(GLBUS_PORT_OUT, 11); }
+DLLEXPORT void APIENTRY glArrayElement(GLint i) {
+  _asm mov ecx, 11;
+  Signal();
+}
 DLLEXPORT void APIENTRY glBegin(GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 12);
-  _outpd(GLBUS_PORT_OUT, mode);
+  _asm mov ecx, 12;
+  Signal();
 }
 DLLEXPORT void APIENTRY glBindTexture(GLenum target, GLuint texture) {
-  _outpw(GLBUS_PORT_OUT, 13);
+  _asm mov ecx, 13;
+  Signal();
 }
 DLLEXPORT void APIENTRY glBitmap(GLsizei width, GLsizei height, GLfloat xorig,
                                  GLfloat yorig, GLfloat xmove, GLfloat ymove,
                                  const GLubyte *bitmap) {
-  _outpw(GLBUS_PORT_OUT, 14);
+  _asm mov ecx, 14;
+  Signal();
 }
 DLLEXPORT void APIENTRY glBlendFunc(GLenum sfactor, GLenum dfactor) {
-  _outpw(GLBUS_PORT_OUT, 15);
+  _asm mov ecx, 15;
+  Signal();
 }
-DLLEXPORT void APIENTRY glCallList(GLuint list) { _outpw(GLBUS_PORT_OUT, 16); }
+DLLEXPORT void APIENTRY glCallList(GLuint list) {
+  _asm mov ecx, 16;
+  Signal();
+}
 DLLEXPORT void APIENTRY glCallLists(GLsizei n, GLenum type,
                                     const GLvoid *lists) {
-  _outpw(GLBUS_PORT_OUT, 17);
+  _asm mov ecx, 17;
+  Signal();
 }
 DLLEXPORT void APIENTRY glClear(GLbitfield mask) {
-  _outpw(GLBUS_PORT_OUT, 18);
-  _outpd(GLBUS_PORT_OUT, mask);
+  _asm mov ecx, 18;
+  Signal();
 }
 DLLEXPORT void APIENTRY glClearAccum(GLfloat red, GLfloat green, GLfloat blue,
                                      GLfloat alpha) {
-  _outpw(GLBUS_PORT_OUT, 19);
+  _asm mov ecx, 19;
+  Signal();
 }
 DLLEXPORT void APIENTRY glClearColor(GLclampf red, GLclampf green,
                                      GLclampf blue, GLclampf alpha) {
-  _outpw(GLBUS_PORT_OUT, 20);
+  _asm mov ecx, 20;
+  Signal();
 }
 DLLEXPORT void APIENTRY glClearDepth(GLclampd depth) {
-  _outpw(GLBUS_PORT_OUT, 21);
+  _asm mov ecx, 21;
+  Signal();
 }
-DLLEXPORT void APIENTRY glClearIndex(GLfloat c) { _outpw(GLBUS_PORT_OUT, 22); }
-DLLEXPORT void APIENTRY glClearStencil(GLint s) { _outpw(GLBUS_PORT_OUT, 23); }
+DLLEXPORT void APIENTRY glClearIndex(GLfloat c) {
+  _asm mov ecx, 22;
+  Signal();
+}
+DLLEXPORT void APIENTRY glClearStencil(GLint s) {
+  _asm mov ecx, 23;
+  Signal();
+}
 DLLEXPORT void APIENTRY glClipPlane(GLenum plane, const GLdouble *equation) {
-  _outpw(GLBUS_PORT_OUT, 24);
+  _asm mov ecx, 24;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3b(GLbyte red, GLbyte green, GLbyte blue) {
-  _outpw(GLBUS_PORT_OUT, 25);
-  _outpd(GLBUS_PORT_OUT, red);
-  _outpd(GLBUS_PORT_OUT, green);
-  _outpd(GLBUS_PORT_OUT, blue);
+  _asm mov ecx, 25;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3bv(const GLbyte *v) {
-  _outpw(GLBUS_PORT_OUT, 26);
+  _asm mov ecx, 26;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3d(GLdouble red, GLdouble green, GLdouble blue) {
-  _outpw(GLBUS_PORT_OUT, 27);
-  _outpd(GLBUS_PORT_OUT, red);
-  _outpd(GLBUS_PORT_OUT, green);
-  _outpd(GLBUS_PORT_OUT, blue);
+  _asm mov ecx, 27;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 28);
+  _asm mov ecx, 28;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3f(GLfloat red, GLfloat green, GLfloat blue) {
-  _outpw(GLBUS_PORT_OUT, 29);
-  _outpd(GLBUS_PORT_OUT, red);
-  _outpd(GLBUS_PORT_OUT, green);
-  _outpd(GLBUS_PORT_OUT, blue);
+  _asm mov ecx, 29;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 30);
+  _asm mov ecx, 30;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3i(GLint red, GLint green, GLint blue) {
-  _outpw(GLBUS_PORT_OUT, 31);
-  _outpd(GLBUS_PORT_OUT, red);
-  _outpd(GLBUS_PORT_OUT, green);
-  _outpd(GLBUS_PORT_OUT, blue);
+  _asm mov ecx, 31;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 32);
+  _asm mov ecx, 32;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3s(GLshort red, GLshort green, GLshort blue) {
-  _outpw(GLBUS_PORT_OUT, 33);
-  _outpd(GLBUS_PORT_OUT, red);
-  _outpd(GLBUS_PORT_OUT, green);
-  _outpd(GLBUS_PORT_OUT, blue);
+  _asm mov ecx, 33;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 34);
+  _asm mov ecx, 34;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3ub(GLubyte red, GLubyte green, GLubyte blue) {
-  _outpw(GLBUS_PORT_OUT, 35);
-  _outpd(GLBUS_PORT_OUT, red);
-  _outpd(GLBUS_PORT_OUT, green);
-  _outpd(GLBUS_PORT_OUT, blue);
+  _asm mov ecx, 35;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3ubv(const GLubyte *v) {
-  _outpw(GLBUS_PORT_OUT, 36);
+  _asm mov ecx, 36;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3ui(GLuint red, GLuint green, GLuint blue) {
-  _outpw(GLBUS_PORT_OUT, 37);
-  _outpd(GLBUS_PORT_OUT, red);
-  _outpd(GLBUS_PORT_OUT, green);
-  _outpd(GLBUS_PORT_OUT, blue);
+  _asm mov ecx, 37;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3uiv(const GLuint *v) {
-  _outpw(GLBUS_PORT_OUT, 38);
+  _asm mov ecx, 38;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3us(GLushort red, GLushort green,
                                    GLushort blue) {
-  _outpw(GLBUS_PORT_OUT, 39);
+  _asm mov ecx, 39;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor3usv(const GLushort *v) {
-  _outpw(GLBUS_PORT_OUT, 40);
+  _asm mov ecx, 40;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4b(GLbyte red, GLbyte green, GLbyte blue,
                                   GLbyte alpha) {
-  _outpw(GLBUS_PORT_OUT, 41);
+  _asm mov ecx, 41;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4bv(const GLbyte *v) {
-  _outpw(GLBUS_PORT_OUT, 42);
+  _asm mov ecx, 42;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4d(GLdouble red, GLdouble green, GLdouble blue,
                                   GLdouble alpha) {
-  _outpw(GLBUS_PORT_OUT, 43);
+  _asm mov ecx, 43;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 44);
+  _asm mov ecx, 44;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4f(GLfloat red, GLfloat green, GLfloat blue,
                                   GLfloat alpha) {
-  _outpw(GLBUS_PORT_OUT, 45);
+  _asm mov ecx, 45;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 46);
+  _asm mov ecx, 46;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4i(GLint red, GLint green, GLint blue,
                                   GLint alpha) {
-  _outpw(GLBUS_PORT_OUT, 47);
+  _asm mov ecx, 47;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 48);
+  _asm mov ecx, 48;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4s(GLshort red, GLshort green, GLshort blue,
                                   GLshort alpha) {
-  _outpw(GLBUS_PORT_OUT, 49);
+  _asm mov ecx, 49;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 50);
+  _asm mov ecx, 50;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4ub(GLubyte red, GLubyte green, GLubyte blue,
                                    GLubyte alpha) {
-  _outpw(GLBUS_PORT_OUT, 51);
+  _asm mov ecx, 51;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4ubv(const GLubyte *v) {
-  _outpw(GLBUS_PORT_OUT, 52);
+  _asm mov ecx, 52;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4ui(GLuint red, GLuint green, GLuint blue,
                                    GLuint alpha) {
-  _outpw(GLBUS_PORT_OUT, 53);
+  _asm mov ecx, 53;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4uiv(const GLuint *v) {
-  _outpw(GLBUS_PORT_OUT, 54);
+  _asm mov ecx, 54;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4us(GLushort red, GLushort green, GLushort blue,
                                    GLushort alpha) {
-  _outpw(GLBUS_PORT_OUT, 55);
+  _asm mov ecx, 55;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColor4usv(const GLushort *v) {
-  _outpw(GLBUS_PORT_OUT, 56);
+  _asm mov ecx, 56;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColorMask(GLboolean red, GLboolean green,
                                     GLboolean blue, GLboolean alpha) {
-  _outpw(GLBUS_PORT_OUT, 57);
+  _asm mov ecx, 57;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColorMaterial(GLenum face, GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 58);
+  _asm mov ecx, 58;
+  Signal();
 }
 DLLEXPORT void APIENTRY glColorPointer(GLint size, GLenum type, GLsizei stride,
                                        const GLvoid *pointer) {
-  _outpw(GLBUS_PORT_OUT, 59);
+  _asm mov ecx, 59;
+  Signal();
 }
 DLLEXPORT void APIENTRY glCopyPixels(GLint x, GLint y, GLsizei width,
                                      GLsizei height, GLenum type) {
-  _outpw(GLBUS_PORT_OUT, 60);
+  _asm mov ecx, 60;
+  Signal();
 }
 DLLEXPORT void APIENTRY glCopyTexImage1D(GLenum target, GLint level,
                                          GLenum internalFormat, GLint x,
                                          GLint y, GLsizei width, GLint border) {
-  _outpw(GLBUS_PORT_OUT, 61);
+  _asm mov ecx, 61;
+  Signal();
 }
 DLLEXPORT void APIENTRY glCopyTexImage2D(GLenum target, GLint level,
                                          GLenum internalFormat, GLint x,
                                          GLint y, GLsizei width, GLsizei height,
                                          GLint border) {
-  _outpw(GLBUS_PORT_OUT, 62);
+  _asm mov ecx, 62;
+  Signal();
 }
 DLLEXPORT void APIENTRY glCopyTexSubImage1D(GLenum target, GLint level,
                                             GLint xoffset, GLint x, GLint y,
                                             GLsizei width) {
-  _outpw(GLBUS_PORT_OUT, 63);
+  _asm mov ecx, 63;
+  Signal();
 }
 DLLEXPORT void APIENTRY glCopyTexSubImage2D(GLenum target, GLint level,
                                             GLint xoffset, GLint yoffset,
                                             GLint x, GLint y, GLsizei width,
                                             GLsizei height) {
-  _outpw(GLBUS_PORT_OUT, 64);
+  _asm mov ecx, 64;
+  Signal();
 }
-DLLEXPORT void APIENTRY glCullFace(GLenum mode) { _outpw(GLBUS_PORT_OUT, 65); }
+DLLEXPORT void APIENTRY glCullFace(GLenum mode) {
+  _asm mov ecx, 65;
+  Signal();
+}
 DLLEXPORT void APIENTRY glDeleteLists(GLuint list, GLsizei range) {
-  _outpw(GLBUS_PORT_OUT, 66);
+  _asm mov ecx, 66;
+  Signal();
 }
 DLLEXPORT void APIENTRY glDeleteTextures(GLsizei n, const GLuint *textures) {
-  _outpw(GLBUS_PORT_OUT, 67);
+  _asm mov ecx, 67;
+  Signal();
 }
-DLLEXPORT void APIENTRY glDepthFunc(GLenum func) { _outpw(GLBUS_PORT_OUT, 68); }
+DLLEXPORT void APIENTRY glDepthFunc(GLenum func) {
+  _asm mov ecx, 68;
+  Signal();
+}
 DLLEXPORT void APIENTRY glDepthMask(GLboolean flag) {
-  _outpw(GLBUS_PORT_OUT, 69);
+  _asm mov ecx, 69;
+  Signal();
 }
 DLLEXPORT void APIENTRY glDepthRange(GLclampd zNear, GLclampd zFar) {
-  _outpw(GLBUS_PORT_OUT, 70);
+  _asm mov ecx, 70;
+  Signal();
 }
-DLLEXPORT void APIENTRY glDisable(GLenum cap) { _outpw(GLBUS_PORT_OUT, 71); }
+DLLEXPORT void APIENTRY glDisable(GLenum cap) {
+  _asm mov ecx, 71;
+  Signal();
+}
 DLLEXPORT void APIENTRY glDisableClientState(GLenum array) {
-  _outpw(GLBUS_PORT_OUT, 72);
+  _asm mov ecx, 72;
+  Signal();
 }
 DLLEXPORT void APIENTRY glDrawArrays(GLenum mode, GLint first, GLsizei count) {
-  _outpw(GLBUS_PORT_OUT, 73);
+  _asm mov ecx, 73;
+  Signal();
 }
 DLLEXPORT void APIENTRY glDrawBuffer(GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 74);
+  _asm mov ecx, 74;
+  Signal();
 }
 DLLEXPORT void APIENTRY glDrawElements(GLenum mode, GLsizei count, GLenum type,
                                        const GLvoid *indices) {
-  _outpw(GLBUS_PORT_OUT, 75);
+  _asm mov ecx, 75;
+  Signal();
 }
 DLLEXPORT void APIENTRY glDrawPixels(GLsizei width, GLsizei height,
                                      GLenum format, GLenum type,
                                      const GLvoid *pixels) {
-  _outpw(GLBUS_PORT_OUT, 76);
+  _asm mov ecx, 76;
+  Signal();
 }
 DLLEXPORT void APIENTRY glEdgeFlag(GLboolean flag) {
-  _outpw(GLBUS_PORT_OUT, 77);
+  _asm mov ecx, 77;
+  Signal();
 }
 DLLEXPORT void APIENTRY glEdgeFlagPointer(GLsizei stride,
                                           const GLvoid *pointer) {
-  _outpw(GLBUS_PORT_OUT, 78);
+  _asm mov ecx, 78;
+  Signal();
 }
 DLLEXPORT void APIENTRY glEdgeFlagv(const GLboolean *flag) {
-  _outpw(GLBUS_PORT_OUT, 79);
+  _asm mov ecx, 79;
+  Signal();
 }
-DLLEXPORT void APIENTRY glEnable(GLenum cap) { _outpw(GLBUS_PORT_OUT, 80); }
+DLLEXPORT void APIENTRY glEnable(GLenum cap) {
+  _asm mov ecx, 80;
+  Signal();
+}
 DLLEXPORT void APIENTRY glEnableClientState(GLenum array) {
-  _outpw(GLBUS_PORT_OUT, 81);
+  _asm mov ecx, 81;
+  Signal();
 }
-DLLEXPORT void APIENTRY glEnd(void) { _outpw(GLBUS_PORT_OUT, 82); }
-DLLEXPORT void APIENTRY glEndList(void) { _outpw(GLBUS_PORT_OUT, 83); }
+DLLEXPORT void APIENTRY glEnd(void) {
+  _asm mov ecx, 82;
+  Signal();
+}
+DLLEXPORT void APIENTRY glEndList(void) {
+  _asm mov ecx, 83;
+  Signal();
+}
 DLLEXPORT void APIENTRY glEvalCoord1d(GLdouble u) {
-  _outpw(GLBUS_PORT_OUT, 84);
+  _asm mov ecx, 84;
+  Signal();
 }
 DLLEXPORT void APIENTRY glEvalCoord1dv(const GLdouble *u) {
-  _outpw(GLBUS_PORT_OUT, 85);
+  _asm mov ecx, 85;
+  Signal();
 }
-DLLEXPORT void APIENTRY glEvalCoord1f(GLfloat u) { _outpw(GLBUS_PORT_OUT, 86); }
+DLLEXPORT void APIENTRY glEvalCoord1f(GLfloat u) {
+  _asm mov ecx, 86;
+  Signal();
+}
 DLLEXPORT void APIENTRY glEvalCoord1fv(const GLfloat *u) {
-  _outpw(GLBUS_PORT_OUT, 87);
+  _asm mov ecx, 87;
+  Signal();
 }
 DLLEXPORT void APIENTRY glEvalCoord2d(GLdouble u, GLdouble v) {
-  _outpw(GLBUS_PORT_OUT, 88);
+  _asm mov ecx, 88;
+  Signal();
 }
 DLLEXPORT void APIENTRY glEvalCoord2dv(const GLdouble *u) {
-  _outpw(GLBUS_PORT_OUT, 89);
+  _asm mov ecx, 89;
+  Signal();
 }
 DLLEXPORT void APIENTRY glEvalCoord2f(GLfloat u, GLfloat v) {
-  _outpw(GLBUS_PORT_OUT, 90);
+  _asm mov ecx, 90;
+  Signal();
 }
 DLLEXPORT void APIENTRY glEvalCoord2fv(const GLfloat *u) {
-  _outpw(GLBUS_PORT_OUT, 91);
+  _asm mov ecx, 91;
+  Signal();
 }
 DLLEXPORT void APIENTRY glEvalMesh1(GLenum mode, GLint i1, GLint i2) {
-  _outpw(GLBUS_PORT_OUT, 92);
+  _asm mov ecx, 92;
+  Signal();
 }
 DLLEXPORT void APIENTRY glEvalMesh2(GLenum mode, GLint i1, GLint i2, GLint j1,
                                     GLint j2) {
-  _outpw(GLBUS_PORT_OUT, 93);
+  _asm mov ecx, 93;
+  Signal();
 }
-DLLEXPORT void APIENTRY glEvalPoint1(GLint i) { _outpw(GLBUS_PORT_OUT, 94); }
+DLLEXPORT void APIENTRY glEvalPoint1(GLint i) {
+  _asm mov ecx, 94;
+  Signal();
+}
 DLLEXPORT void APIENTRY glEvalPoint2(GLint i, GLint j) {
-  _outpw(GLBUS_PORT_OUT, 95);
+  _asm mov ecx, 95;
+  Signal();
 }
 DLLEXPORT void APIENTRY glFeedbackBuffer(GLsizei size, GLenum type,
                                          GLfloat *buffer) {
-  _outpw(GLBUS_PORT_OUT, 96);
+  _asm mov ecx, 96;
+  Signal();
 }
-DLLEXPORT void APIENTRY glFinish(void) { _outpw(GLBUS_PORT_OUT, 97); }
-DLLEXPORT void APIENTRY glFlush(void) { _outpw(GLBUS_PORT_OUT, 98); }
+DLLEXPORT void APIENTRY glFinish(void) {
+  _asm mov ecx, 97;
+  Signal();
+}
+DLLEXPORT void APIENTRY glFlush(void) {
+  _asm mov ecx, 98;
+  Signal();
+}
 DLLEXPORT void APIENTRY glFogf(GLenum pname, GLfloat param) {
-  _outpw(GLBUS_PORT_OUT, 99);
+  _asm mov ecx, 99;
+  Signal();
 }
 DLLEXPORT void APIENTRY glFogfv(GLenum pname, const GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 100);
+  _asm mov ecx, 100;
+  Signal();
 }
 DLLEXPORT void APIENTRY glFogi(GLenum pname, GLint param) {
-  _outpw(GLBUS_PORT_OUT, 101);
+  _asm mov ecx, 101;
+  Signal();
 }
 DLLEXPORT void APIENTRY glFogiv(GLenum pname, const GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 102);
+  _asm mov ecx, 102;
+  Signal();
 }
 DLLEXPORT void APIENTRY glFrontFace(GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 103);
+  _asm mov ecx, 103;
+  Signal();
 }
 DLLEXPORT void APIENTRY glFrustum(GLdouble left, GLdouble right,
                                   GLdouble bottom, GLdouble top, GLdouble zNear,
                                   GLdouble zFar) {
-  _outpw(GLBUS_PORT_OUT, 104);
+  _asm mov ecx, 104;
+  Signal();
 }
 DLLEXPORT GLuint APIENTRY glGenLists(GLsizei range) {
-  _outpw(GLBUS_PORT_OUT, 105);
+  _asm mov ecx, 105;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGenTextures(GLsizei n, GLuint *textures) {
-  _outpw(GLBUS_PORT_OUT, 106);
+  _asm mov ecx, 106;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetBooleanv(GLenum pname, GLboolean *params) {
-  _outpw(GLBUS_PORT_OUT, 107);
+  _asm mov ecx, 107;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetClipPlane(GLenum plane, GLdouble *equation) {
-  _outpw(GLBUS_PORT_OUT, 108);
+  _asm mov ecx, 108;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetDoublev(GLenum pname, GLdouble *params) {
-  _outpw(GLBUS_PORT_OUT, 109);
+  _asm mov ecx, 109;
+  Signal();
 }
-DLLEXPORT GLenum APIENTRY glGetError(void) { _outpw(GLBUS_PORT_OUT, 110); }
+DLLEXPORT GLenum APIENTRY glGetError(void) {
+  _asm mov ecx, 110;
+  Signal();
+}
 DLLEXPORT void APIENTRY glGetFloatv(GLenum pname, GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 111);
+  _asm mov ecx, 111;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetIntegerv(GLenum pname, GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 112);
+  _asm mov ecx, 112;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetLightfv(GLenum light, GLenum pname,
                                      GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 113);
+  _asm mov ecx, 113;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetLightiv(GLenum light, GLenum pname,
                                      GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 114);
+  _asm mov ecx, 114;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetMapdv(GLenum target, GLenum query, GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 115);
+  _asm mov ecx, 115;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetMapfv(GLenum target, GLenum query, GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 116);
+  _asm mov ecx, 116;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetMapiv(GLenum target, GLenum query, GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 117);
+  _asm mov ecx, 117;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetMaterialfv(GLenum face, GLenum pname,
                                         GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 118);
+  _asm mov ecx, 118;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetMaterialiv(GLenum face, GLenum pname,
                                         GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 119);
+  _asm mov ecx, 119;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetPixelMapfv(GLenum map, GLfloat *values) {
-  _outpw(GLBUS_PORT_OUT, 120);
+  _asm mov ecx, 120;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetPixelMapuiv(GLenum map, GLuint *values) {
-  _outpw(GLBUS_PORT_OUT, 121);
+  _asm mov ecx, 121;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetPixelMapusv(GLenum map, GLushort *values) {
-  _outpw(GLBUS_PORT_OUT, 122);
+  _asm mov ecx, 122;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetPointerv(GLenum pname, GLvoid **params) {
-  _outpw(GLBUS_PORT_OUT, 123);
+  _asm mov ecx, 123;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetPolygonStipple(GLubyte *mask) {
-  _outpw(GLBUS_PORT_OUT, 124);
-}
-DLLEXPORT const GLubyte *APIENTRY glGetString(GLenum name) {
-  _outpw(GLBUS_PORT_OUT, 125);
+  _asm mov ecx, 124;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetTexEnvfv(GLenum target, GLenum pname,
                                       GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 126);
+  _asm mov ecx, 126;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetTexEnviv(GLenum target, GLenum pname,
                                       GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 127);
+  _asm mov ecx, 127;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetTexGendv(GLenum coord, GLenum pname,
                                       GLdouble *params) {
-  _outpw(GLBUS_PORT_OUT, 128);
+  _asm mov ecx, 128;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetTexGenfv(GLenum coord, GLenum pname,
                                       GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 129);
+  _asm mov ecx, 129;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetTexGeniv(GLenum coord, GLenum pname,
                                       GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 130);
+  _asm mov ecx, 130;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetTexImage(GLenum target, GLint level, GLenum format,
                                       GLenum type, GLvoid *pixels) {
-  _outpw(GLBUS_PORT_OUT, 131);
+  _asm mov ecx, 131;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetTexLevelParameterfv(GLenum target, GLint level,
                                                  GLenum pname,
                                                  GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 132);
+  _asm mov ecx, 132;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetTexLevelParameteriv(GLenum target, GLint level,
                                                  GLenum pname, GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 133);
+  _asm mov ecx, 133;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetTexParameterfv(GLenum target, GLenum pname,
                                             GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 134);
+  _asm mov ecx, 134;
+  Signal();
 }
 DLLEXPORT void APIENTRY glGetTexParameteriv(GLenum target, GLenum pname,
                                             GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 135);
+  _asm mov ecx, 135;
+  Signal();
 }
 DLLEXPORT void APIENTRY glHint(GLenum target, GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 136);
+  _asm mov ecx, 136;
+  Signal();
 }
 DLLEXPORT void APIENTRY glIndexMask(GLuint mask) {
-  _outpw(GLBUS_PORT_OUT, 137);
+  _asm mov ecx, 137;
+  Signal();
 }
 DLLEXPORT void APIENTRY glIndexPointer(GLenum type, GLsizei stride,
                                        const GLvoid *pointer) {
-  _outpw(GLBUS_PORT_OUT, 138);
+  _asm mov ecx, 138;
+  Signal();
 }
-DLLEXPORT void APIENTRY glIndexd(GLdouble c) { _outpw(GLBUS_PORT_OUT, 139); }
+DLLEXPORT void APIENTRY glIndexd(GLdouble c) {
+  _asm mov ecx, 139;
+  Signal();
+}
 DLLEXPORT void APIENTRY glIndexdv(const GLdouble *c) {
-  _outpw(GLBUS_PORT_OUT, 140);
+  _asm mov ecx, 140;
+  Signal();
 }
-DLLEXPORT void APIENTRY glIndexf(GLfloat c) { _outpw(GLBUS_PORT_OUT, 141); }
+DLLEXPORT void APIENTRY glIndexf(GLfloat c) {
+  _asm mov ecx, 141;
+  Signal();
+}
 DLLEXPORT void APIENTRY glIndexfv(const GLfloat *c) {
-  _outpw(GLBUS_PORT_OUT, 142);
+  _asm mov ecx, 142;
+  Signal();
 }
-DLLEXPORT void APIENTRY glIndexi(GLint c) { _outpw(GLBUS_PORT_OUT, 143); }
+DLLEXPORT void APIENTRY glIndexi(GLint c) {
+  _asm mov ecx, 143;
+  Signal();
+}
 DLLEXPORT void APIENTRY glIndexiv(const GLint *c) {
-  _outpw(GLBUS_PORT_OUT, 144);
+  _asm mov ecx, 144;
+  Signal();
 }
-DLLEXPORT void APIENTRY glIndexs(GLshort c) { _outpw(GLBUS_PORT_OUT, 145); }
+DLLEXPORT void APIENTRY glIndexs(GLshort c) {
+  _asm mov ecx, 145;
+  Signal();
+}
 DLLEXPORT void APIENTRY glIndexsv(const GLshort *c) {
-  _outpw(GLBUS_PORT_OUT, 146);
+  _asm mov ecx, 146;
+  Signal();
 }
-DLLEXPORT void APIENTRY glIndexub(GLubyte c) { _outpw(GLBUS_PORT_OUT, 147); }
+DLLEXPORT void APIENTRY glIndexub(GLubyte c) {
+  _asm mov ecx, 147;
+  Signal();
+}
 DLLEXPORT void APIENTRY glIndexubv(const GLubyte *c) {
-  _outpw(GLBUS_PORT_OUT, 148);
+  _asm mov ecx, 148;
+  Signal();
 }
-DLLEXPORT void APIENTRY glInitNames(void) { _outpw(GLBUS_PORT_OUT, 149); }
+DLLEXPORT void APIENTRY glInitNames(void) {
+  _asm mov ecx, 149;
+  Signal();
+}
 DLLEXPORT void APIENTRY glInterleavedArrays(GLenum format, GLsizei stride,
                                             const GLvoid *pointer) {
-  _outpw(GLBUS_PORT_OUT, 150);
+  _asm mov ecx, 150;
+  Signal();
 }
 DLLEXPORT GLboolean APIENTRY glIsEnabled(GLenum cap) {
-  _outpw(GLBUS_PORT_OUT, 151);
+  _asm mov ecx, 151;
+  Signal();
 }
 DLLEXPORT GLboolean APIENTRY glIsList(GLuint list) {
-  _outpw(GLBUS_PORT_OUT, 152);
+  _asm mov ecx, 152;
+  Signal();
 }
 DLLEXPORT GLboolean APIENTRY glIsTexture(GLuint texture) {
-  _outpw(GLBUS_PORT_OUT, 153);
+  _asm mov ecx, 153;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLightModelf(GLenum pname, GLfloat param) {
-  _outpw(GLBUS_PORT_OUT, 154);
+  _asm mov ecx, 154;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLightModelfv(GLenum pname, const GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 155);
+  _asm mov ecx, 155;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLightModeli(GLenum pname, GLint param) {
-  _outpw(GLBUS_PORT_OUT, 156);
+  _asm mov ecx, 156;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLightModeliv(GLenum pname, const GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 157);
+  _asm mov ecx, 157;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLightf(GLenum light, GLenum pname, GLfloat param) {
-  _outpw(GLBUS_PORT_OUT, 158);
+  _asm mov ecx, 158;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLightfv(GLenum light, GLenum pname,
                                   const GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 159);
+  _asm mov ecx, 159;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLighti(GLenum light, GLenum pname, GLint param) {
-  _outpw(GLBUS_PORT_OUT, 160);
+  _asm mov ecx, 160;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLightiv(GLenum light, GLenum pname,
                                   const GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 161);
+  _asm mov ecx, 161;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLineStipple(GLint factor, GLushort pattern) {
-  _outpw(GLBUS_PORT_OUT, 162);
+  _asm mov ecx, 162;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLineWidth(GLfloat width) {
-  _outpw(GLBUS_PORT_OUT, 163);
+  _asm mov ecx, 163;
+  Signal();
 }
-DLLEXPORT void APIENTRY glListBase(GLuint base) { _outpw(GLBUS_PORT_OUT, 164); }
-DLLEXPORT void APIENTRY glLoadIdentity(void) { _outpw(GLBUS_PORT_OUT, 165); }
+DLLEXPORT void APIENTRY glListBase(GLuint base) {
+  _asm mov ecx, 164;
+  Signal();
+}
+DLLEXPORT void APIENTRY glLoadIdentity(void) {
+  _asm mov ecx, 165;
+  Signal();
+}
 DLLEXPORT void APIENTRY glLoadMatrixd(const GLdouble *m) {
-  _outpw(GLBUS_PORT_OUT, 166);
+  _asm mov ecx, 166;
+  Signal();
 }
 DLLEXPORT void APIENTRY glLoadMatrixf(const GLfloat *m) {
-  _outpw(GLBUS_PORT_OUT, 167);
+  _asm mov ecx, 167;
+  Signal();
 }
-DLLEXPORT void APIENTRY glLoadName(GLuint name) { _outpw(GLBUS_PORT_OUT, 168); }
+DLLEXPORT void APIENTRY glLoadName(GLuint name) {
+  _asm mov ecx, 168;
+  Signal();
+}
 DLLEXPORT void APIENTRY glLogicOp(GLenum opcode) {
-  _outpw(GLBUS_PORT_OUT, 169);
+  _asm mov ecx, 169;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMap1d(GLenum target, GLdouble u1, GLdouble u2,
                                 GLint stride, GLint order,
                                 const GLdouble *points) {
-  _outpw(GLBUS_PORT_OUT, 170);
+  _asm mov ecx, 170;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMap1f(GLenum target, GLfloat u1, GLfloat u2,
                                 GLint stride, GLint order,
                                 const GLfloat *points) {
-  _outpw(GLBUS_PORT_OUT, 171);
+  _asm mov ecx, 171;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMap2d(GLenum target, GLdouble u1, GLdouble u2,
                                 GLint ustride, GLint uorder, GLdouble v1,
                                 GLdouble v2, GLint vstride, GLint vorder,
                                 const GLdouble *points) {
-  _outpw(GLBUS_PORT_OUT, 172);
+  _asm mov ecx, 172;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMap2f(GLenum target, GLfloat u1, GLfloat u2,
                                 GLint ustride, GLint uorder, GLfloat v1,
                                 GLfloat v2, GLint vstride, GLint vorder,
                                 const GLfloat *points) {
-  _outpw(GLBUS_PORT_OUT, 173);
+  _asm mov ecx, 173;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMapGrid1d(GLint un, GLdouble u1, GLdouble u2) {
-  _outpw(GLBUS_PORT_OUT, 174);
+  _asm mov ecx, 174;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMapGrid1f(GLint un, GLfloat u1, GLfloat u2) {
-  _outpw(GLBUS_PORT_OUT, 175);
+  _asm mov ecx, 175;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMapGrid2d(GLint un, GLdouble u1, GLdouble u2,
                                     GLint vn, GLdouble v1, GLdouble v2) {
-  _outpw(GLBUS_PORT_OUT, 176);
+  _asm mov ecx, 176;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMapGrid2f(GLint un, GLfloat u1, GLfloat u2, GLint vn,
                                     GLfloat v1, GLfloat v2) {
-  _outpw(GLBUS_PORT_OUT, 177);
+  _asm mov ecx, 177;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMaterialf(GLenum face, GLenum pname, GLfloat param) {
-  _outpw(GLBUS_PORT_OUT, 178);
+  _asm mov ecx, 178;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMaterialfv(GLenum face, GLenum pname,
                                      const GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 179);
+  _asm mov ecx, 179;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMateriali(GLenum face, GLenum pname, GLint param) {
-  _outpw(GLBUS_PORT_OUT, 180);
+  _asm mov ecx, 180;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMaterialiv(GLenum face, GLenum pname,
                                      const GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 181);
+  _asm mov ecx, 181;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMatrixMode(GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 182);
+  _asm mov ecx, 182;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMultMatrixd(const GLdouble *m) {
-  _outpw(GLBUS_PORT_OUT, 183);
+  _asm mov ecx, 183;
+  Signal();
 }
 DLLEXPORT void APIENTRY glMultMatrixf(const GLfloat *m) {
-  _outpw(GLBUS_PORT_OUT, 184);
+  _asm mov ecx, 184;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNewList(GLuint list, GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 185);
+  _asm mov ecx, 185;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormal3b(GLbyte nx, GLbyte ny, GLbyte nz) {
-  _outpw(GLBUS_PORT_OUT, 186);
+  _asm mov ecx, 186;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormal3bv(const GLbyte *v) {
-  _outpw(GLBUS_PORT_OUT, 187);
+  _asm mov ecx, 187;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormal3d(GLdouble nx, GLdouble ny, GLdouble nz) {
-  _outpw(GLBUS_PORT_OUT, 188);
+  _asm mov ecx, 188;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormal3dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 189);
+  _asm mov ecx, 189;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormal3f(GLfloat nx, GLfloat ny, GLfloat nz) {
-  _outpw(GLBUS_PORT_OUT, 190);
+  _asm mov ecx, 190;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormal3fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 191);
+  _asm mov ecx, 191;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormal3i(GLint nx, GLint ny, GLint nz) {
-  _outpw(GLBUS_PORT_OUT, 192);
+  _asm mov ecx, 192;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormal3iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 193);
+  _asm mov ecx, 193;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormal3s(GLshort nx, GLshort ny, GLshort nz) {
-  _outpw(GLBUS_PORT_OUT, 194);
+  _asm mov ecx, 194;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormal3sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 195);
+  _asm mov ecx, 195;
+  Signal();
 }
 DLLEXPORT void APIENTRY glNormalPointer(GLenum type, GLsizei stride,
                                         const GLvoid *pointer) {
-  _outpw(GLBUS_PORT_OUT, 196);
+  _asm mov ecx, 196;
+  Signal();
 }
 DLLEXPORT void APIENTRY glOrtho(GLdouble left, GLdouble right, GLdouble bottom,
                                 GLdouble top, GLdouble zNear, GLdouble zFar) {
-  _outpw(GLBUS_PORT_OUT, 197);
+  _asm mov ecx, 197;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPassThrough(GLfloat token) {
-  _outpw(GLBUS_PORT_OUT, 198);
+  _asm mov ecx, 198;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPixelMapfv(GLenum map, GLsizei mapsize,
                                      const GLfloat *values) {
-  _outpw(GLBUS_PORT_OUT, 199);
+  _asm mov ecx, 199;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPixelMapuiv(GLenum map, GLsizei mapsize,
                                       const GLuint *values) {
-  _outpw(GLBUS_PORT_OUT, 200);
+  _asm mov ecx, 200;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPixelMapusv(GLenum map, GLsizei mapsize,
                                       const GLushort *values) {
-  _outpw(GLBUS_PORT_OUT, 201);
+  _asm mov ecx, 201;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPixelStoref(GLenum pname, GLfloat param) {
-  _outpw(GLBUS_PORT_OUT, 202);
+  _asm mov ecx, 202;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPixelStorei(GLenum pname, GLint param) {
-  _outpw(GLBUS_PORT_OUT, 203);
+  _asm mov ecx, 203;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPixelTransferf(GLenum pname, GLfloat param) {
-  _outpw(GLBUS_PORT_OUT, 204);
+  _asm mov ecx, 204;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPixelTransferi(GLenum pname, GLint param) {
-  _outpw(GLBUS_PORT_OUT, 205);
+  _asm mov ecx, 205;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPixelZoom(GLfloat xfactor, GLfloat yfactor) {
-  _outpw(GLBUS_PORT_OUT, 206);
+  _asm mov ecx, 206;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPointSize(GLfloat size) {
-  _outpw(GLBUS_PORT_OUT, 207);
+  _asm mov ecx, 207;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPolygonMode(GLenum face, GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 208);
+  _asm mov ecx, 208;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPolygonOffset(GLfloat factor, GLfloat units) {
-  _outpw(GLBUS_PORT_OUT, 209);
+  _asm mov ecx, 209;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPolygonStipple(const GLubyte *mask) {
-  _outpw(GLBUS_PORT_OUT, 210);
+  _asm mov ecx, 210;
+  Signal();
 }
-DLLEXPORT void APIENTRY glPopAttrib(void) { _outpw(GLBUS_PORT_OUT, 211); }
-DLLEXPORT void APIENTRY glPopClientAttrib(void) { _outpw(GLBUS_PORT_OUT, 212); }
-DLLEXPORT void APIENTRY glPopMatrix(void) { _outpw(GLBUS_PORT_OUT, 213); }
-DLLEXPORT void APIENTRY glPopName(void) { _outpw(GLBUS_PORT_OUT, 214); }
+DLLEXPORT void APIENTRY glPopAttrib(void) {
+  _asm mov ecx, 211;
+  Signal();
+}
+DLLEXPORT void APIENTRY glPopClientAttrib(void) {
+  _asm mov ecx, 212;
+  Signal();
+}
+DLLEXPORT void APIENTRY glPopMatrix(void) {
+  _asm mov ecx, 213;
+  Signal();
+}
+DLLEXPORT void APIENTRY glPopName(void) {
+  _asm mov ecx, 214;
+  Signal();
+}
 DLLEXPORT void APIENTRY glPrioritizeTextures(GLsizei n, const GLuint *textures,
                                              const GLclampf *priorities) {
-  _outpw(GLBUS_PORT_OUT, 215);
+  _asm mov ecx, 215;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPushAttrib(GLbitfield mask) {
-  _outpw(GLBUS_PORT_OUT, 216);
+  _asm mov ecx, 216;
+  Signal();
 }
 DLLEXPORT void APIENTRY glPushClientAttrib(GLbitfield mask) {
-  _outpw(GLBUS_PORT_OUT, 217);
+  _asm mov ecx, 217;
+  Signal();
 }
-DLLEXPORT void APIENTRY glPushMatrix(void) { _outpw(GLBUS_PORT_OUT, 218); }
-DLLEXPORT void APIENTRY glPushName(GLuint name) { _outpw(GLBUS_PORT_OUT, 219); }
+DLLEXPORT void APIENTRY glPushMatrix(void) {
+  _asm mov ecx, 218;
+  Signal();
+}
+DLLEXPORT void APIENTRY glPushName(GLuint name) {
+  _asm mov ecx, 219;
+  Signal();
+}
 DLLEXPORT void APIENTRY glRasterPos2d(GLdouble x, GLdouble y) {
-  _outpw(GLBUS_PORT_OUT, 220);
+  _asm mov ecx, 220;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos2dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 221);
+  _asm mov ecx, 221;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos2f(GLfloat x, GLfloat y) {
-  _outpw(GLBUS_PORT_OUT, 222);
+  _asm mov ecx, 222;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos2fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 223);
+  _asm mov ecx, 223;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos2i(GLint x, GLint y) {
-  _outpw(GLBUS_PORT_OUT, 224);
+  _asm mov ecx, 224;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos2iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 225);
+  _asm mov ecx, 225;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos2s(GLshort x, GLshort y) {
-  _outpw(GLBUS_PORT_OUT, 226);
+  _asm mov ecx, 226;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos2sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 227);
+  _asm mov ecx, 227;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos3d(GLdouble x, GLdouble y, GLdouble z) {
-  _outpw(GLBUS_PORT_OUT, 228);
+  _asm mov ecx, 228;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos3dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 229);
+  _asm mov ecx, 229;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos3f(GLfloat x, GLfloat y, GLfloat z) {
-  _outpw(GLBUS_PORT_OUT, 230);
+  _asm mov ecx, 230;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos3fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 231);
+  _asm mov ecx, 231;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos3i(GLint x, GLint y, GLint z) {
-  _outpw(GLBUS_PORT_OUT, 232);
+  _asm mov ecx, 232;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos3iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 233);
+  _asm mov ecx, 233;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos3s(GLshort x, GLshort y, GLshort z) {
-  _outpw(GLBUS_PORT_OUT, 234);
+  _asm mov ecx, 234;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos3sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 235);
+  _asm mov ecx, 235;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos4d(GLdouble x, GLdouble y, GLdouble z,
                                       GLdouble w) {
-  _outpw(GLBUS_PORT_OUT, 236);
+  _asm mov ecx, 236;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos4dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 237);
+  _asm mov ecx, 237;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos4f(GLfloat x, GLfloat y, GLfloat z,
                                       GLfloat w) {
-  _outpw(GLBUS_PORT_OUT, 238);
+  _asm mov ecx, 238;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos4fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 239);
+  _asm mov ecx, 239;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos4i(GLint x, GLint y, GLint z, GLint w) {
-  _outpw(GLBUS_PORT_OUT, 240);
+  _asm mov ecx, 240;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos4iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 241);
+  _asm mov ecx, 241;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos4s(GLshort x, GLshort y, GLshort z,
                                       GLshort w) {
-  _outpw(GLBUS_PORT_OUT, 242);
+  _asm mov ecx, 242;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRasterPos4sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 243);
+  _asm mov ecx, 243;
+  Signal();
 }
 DLLEXPORT void APIENTRY glReadBuffer(GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 244);
+  _asm mov ecx, 244;
+  Signal();
 }
 DLLEXPORT void APIENTRY glReadPixels(GLint x, GLint y, GLsizei width,
                                      GLsizei height, GLenum format, GLenum type,
                                      GLvoid *pixels) {
-  _outpw(GLBUS_PORT_OUT, 245);
+  _asm mov ecx, 245;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRectd(GLdouble x1, GLdouble y1, GLdouble x2,
                                 GLdouble y2) {
-  _outpw(GLBUS_PORT_OUT, 246);
+  _asm mov ecx, 246;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRectdv(const GLdouble *v1, const GLdouble *v2) {
-  _outpw(GLBUS_PORT_OUT, 247);
+  _asm mov ecx, 247;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRectf(GLfloat x1, GLfloat y1, GLfloat x2,
                                 GLfloat y2) {
-  _outpw(GLBUS_PORT_OUT, 248);
+  _asm mov ecx, 248;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRectfv(const GLfloat *v1, const GLfloat *v2) {
-  _outpw(GLBUS_PORT_OUT, 249);
+  _asm mov ecx, 249;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRecti(GLint x1, GLint y1, GLint x2, GLint y2) {
-  _outpw(GLBUS_PORT_OUT, 250);
+  _asm mov ecx, 250;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRectiv(const GLint *v1, const GLint *v2) {
-  _outpw(GLBUS_PORT_OUT, 251);
+  _asm mov ecx, 251;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRects(GLshort x1, GLshort y1, GLshort x2,
                                 GLshort y2) {
-  _outpw(GLBUS_PORT_OUT, 252);
+  _asm mov ecx, 252;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRectsv(const GLshort *v1, const GLshort *v2) {
-  _outpw(GLBUS_PORT_OUT, 253);
+  _asm mov ecx, 253;
+  Signal();
 }
 DLLEXPORT GLint APIENTRY glRenderMode(GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 254);
+  _asm mov ecx, 254;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRotated(GLdouble angle, GLdouble x, GLdouble y,
                                   GLdouble z) {
-  _outpw(GLBUS_PORT_OUT, 255);
+  _asm mov ecx, 255;
+  Signal();
 }
 DLLEXPORT void APIENTRY glRotatef(GLfloat angle, GLfloat x, GLfloat y,
                                   GLfloat z) {
-  _outpw(GLBUS_PORT_OUT, 256);
+  _asm mov ecx, 256;
+  Signal();
 }
 DLLEXPORT void APIENTRY glScaled(GLdouble x, GLdouble y, GLdouble z) {
-  _outpw(GLBUS_PORT_OUT, 257);
+  _asm mov ecx, 257;
+  Signal();
 }
 DLLEXPORT void APIENTRY glScalef(GLfloat x, GLfloat y, GLfloat z) {
-  _outpw(GLBUS_PORT_OUT, 258);
+  _asm mov ecx, 258;
+  Signal();
 }
 DLLEXPORT void APIENTRY glScissor(GLint x, GLint y, GLsizei width,
                                   GLsizei height) {
-  _outpw(GLBUS_PORT_OUT, 259);
+  _asm mov ecx, 259;
+  Signal();
 }
 DLLEXPORT void APIENTRY glSelectBuffer(GLsizei size, GLuint *buffer) {
-  _outpw(GLBUS_PORT_OUT, 260);
+  _asm mov ecx, 260;
+  Signal();
 }
 DLLEXPORT void APIENTRY glShadeModel(GLenum mode) {
-  _outpw(GLBUS_PORT_OUT, 261);
+  _asm mov ecx, 261;
+  Signal();
 }
 DLLEXPORT void APIENTRY glStencilFunc(GLenum func, GLint ref, GLuint mask) {
-  _outpw(GLBUS_PORT_OUT, 262);
+  _asm mov ecx, 262;
+  Signal();
 }
 DLLEXPORT void APIENTRY glStencilMask(GLuint mask) {
-  _outpw(GLBUS_PORT_OUT, 263);
+  _asm mov ecx, 263;
+  Signal();
 }
 DLLEXPORT void APIENTRY glStencilOp(GLenum fail, GLenum zfail, GLenum zpass) {
-  _outpw(GLBUS_PORT_OUT, 264);
+  _asm mov ecx, 264;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord1d(GLdouble s) {
-  _outpw(GLBUS_PORT_OUT, 265);
+  _asm mov ecx, 265;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord1dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 266);
+  _asm mov ecx, 266;
+  Signal();
 }
-DLLEXPORT void APIENTRY glTexCoord1f(GLfloat s) { _outpw(GLBUS_PORT_OUT, 267); }
+DLLEXPORT void APIENTRY glTexCoord1f(GLfloat s) {
+  _asm mov ecx, 267;
+  Signal();
+}
 DLLEXPORT void APIENTRY glTexCoord1fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 268);
+  _asm mov ecx, 268;
+  Signal();
 }
-DLLEXPORT void APIENTRY glTexCoord1i(GLint s) { _outpw(GLBUS_PORT_OUT, 269); }
+DLLEXPORT void APIENTRY glTexCoord1i(GLint s) {
+  _asm mov ecx, 269;
+  Signal();
+}
 DLLEXPORT void APIENTRY glTexCoord1iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 270);
+  _asm mov ecx, 270;
+  Signal();
 }
-DLLEXPORT void APIENTRY glTexCoord1s(GLshort s) { _outpw(GLBUS_PORT_OUT, 271); }
+DLLEXPORT void APIENTRY glTexCoord1s(GLshort s) {
+  _asm mov ecx, 271;
+  Signal();
+}
 DLLEXPORT void APIENTRY glTexCoord1sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 272);
+  _asm mov ecx, 272;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord2d(GLdouble s, GLdouble t) {
-  _outpw(GLBUS_PORT_OUT, 273);
+  _asm mov ecx, 273;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord2dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 274);
+  _asm mov ecx, 274;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord2f(GLfloat s, GLfloat t) {
-  _outpw(GLBUS_PORT_OUT, 275);
+  _asm mov ecx, 275;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord2fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 276);
+  _asm mov ecx, 276;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord2i(GLint s, GLint t) {
-  _outpw(GLBUS_PORT_OUT, 277);
+  _asm mov ecx, 277;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord2iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 278);
+  _asm mov ecx, 278;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord2s(GLshort s, GLshort t) {
-  _outpw(GLBUS_PORT_OUT, 279);
+  _asm mov ecx, 279;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord2sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 280);
+  _asm mov ecx, 280;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord3d(GLdouble s, GLdouble t, GLdouble r) {
-  _outpw(GLBUS_PORT_OUT, 281);
+  _asm mov ecx, 281;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord3dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 282);
+  _asm mov ecx, 282;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord3f(GLfloat s, GLfloat t, GLfloat r) {
-  _outpw(GLBUS_PORT_OUT, 283);
+  _asm mov ecx, 283;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord3fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 284);
+  _asm mov ecx, 284;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord3i(GLint s, GLint t, GLint r) {
-  _outpw(GLBUS_PORT_OUT, 285);
+  _asm mov ecx, 285;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord3iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 286);
+  _asm mov ecx, 286;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord3s(GLshort s, GLshort t, GLshort r) {
-  _outpw(GLBUS_PORT_OUT, 287);
+  _asm mov ecx, 287;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord3sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 288);
+  _asm mov ecx, 288;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord4d(GLdouble s, GLdouble t, GLdouble r,
                                      GLdouble q) {
-  _outpw(GLBUS_PORT_OUT, 289);
+  _asm mov ecx, 289;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord4dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 290);
+  _asm mov ecx, 290;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord4f(GLfloat s, GLfloat t, GLfloat r,
                                      GLfloat q) {
-  _outpw(GLBUS_PORT_OUT, 291);
+  _asm mov ecx, 291;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord4fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 292);
+  _asm mov ecx, 292;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord4i(GLint s, GLint t, GLint r, GLint q) {
-  _outpw(GLBUS_PORT_OUT, 293);
+  _asm mov ecx, 293;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord4iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 294);
+  _asm mov ecx, 294;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord4s(GLshort s, GLshort t, GLshort r,
                                      GLshort q) {
-  _outpw(GLBUS_PORT_OUT, 295);
+  _asm mov ecx, 295;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoord4sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 296);
+  _asm mov ecx, 296;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexCoordPointer(GLint size, GLenum type,
                                           GLsizei stride,
                                           const GLvoid *pointer) {
-  _outpw(GLBUS_PORT_OUT, 297);
+  _asm mov ecx, 297;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexEnvf(GLenum target, GLenum pname, GLfloat param) {
-  _outpw(GLBUS_PORT_OUT, 298);
+  _asm mov ecx, 298;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexEnvfv(GLenum target, GLenum pname,
                                    const GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 299);
+  _asm mov ecx, 299;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexEnvi(GLenum target, GLenum pname, GLint param) {
-  _outpw(GLBUS_PORT_OUT, 300);
+  _asm mov ecx, 300;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexEnviv(GLenum target, GLenum pname,
                                    const GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 301);
+  _asm mov ecx, 301;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexGend(GLenum coord, GLenum pname, GLdouble param) {
-  _outpw(GLBUS_PORT_OUT, 302);
+  _asm mov ecx, 302;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexGendv(GLenum coord, GLenum pname,
                                    const GLdouble *params) {
-  _outpw(GLBUS_PORT_OUT, 303);
+  _asm mov ecx, 303;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexGenf(GLenum coord, GLenum pname, GLfloat param) {
-  _outpw(GLBUS_PORT_OUT, 304);
+  _asm mov ecx, 304;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexGenfv(GLenum coord, GLenum pname,
                                    const GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 305);
+  _asm mov ecx, 305;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexGeni(GLenum coord, GLenum pname, GLint param) {
-  _outpw(GLBUS_PORT_OUT, 306);
+  _asm mov ecx, 306;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexGeniv(GLenum coord, GLenum pname,
                                    const GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 307);
+  _asm mov ecx, 307;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexImage1D(GLenum target, GLint level,
                                      GLint internalformat, GLsizei width,
                                      GLint border, GLenum format, GLenum type,
                                      const GLvoid *pixels) {
-  _outpw(GLBUS_PORT_OUT, 308);
+  _asm mov ecx, 308;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexImage2D(GLenum target, GLint level,
                                      GLint internalformat, GLsizei width,
                                      GLsizei height, GLint border,
                                      GLenum format, GLenum type,
                                      const GLvoid *pixels) {
-  _outpw(GLBUS_PORT_OUT, 309);
+  _asm mov ecx, 309;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexParameterf(GLenum target, GLenum pname,
                                         GLfloat param) {
-  _outpw(GLBUS_PORT_OUT, 310);
+  _asm mov ecx, 310;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexParameterfv(GLenum target, GLenum pname,
                                          const GLfloat *params) {
-  _outpw(GLBUS_PORT_OUT, 311);
+  _asm mov ecx, 311;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexParameteri(GLenum target, GLenum pname,
                                         GLint param) {
-  _outpw(GLBUS_PORT_OUT, 312);
+  _asm mov ecx, 312;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexParameteriv(GLenum target, GLenum pname,
                                          const GLint *params) {
-  _outpw(GLBUS_PORT_OUT, 313);
+  _asm mov ecx, 313;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexSubImage1D(GLenum target, GLint level,
                                         GLint xoffset, GLsizei width,
                                         GLenum format, GLenum type,
                                         const GLvoid *pixels) {
-  _outpw(GLBUS_PORT_OUT, 314);
+  _asm mov ecx, 314;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTexSubImage2D(GLenum target, GLint level,
                                         GLint xoffset, GLint yoffset,
                                         GLsizei width, GLsizei height,
                                         GLenum format, GLenum type,
                                         const GLvoid *pixels) {
-  _outpw(GLBUS_PORT_OUT, 315);
+  _asm mov ecx, 315;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTranslated(GLdouble x, GLdouble y, GLdouble z) {
-  _outpw(GLBUS_PORT_OUT, 316);
+  _asm mov ecx, 316;
+  Signal();
 }
 DLLEXPORT void APIENTRY glTranslatef(GLfloat x, GLfloat y, GLfloat z) {
-  _outpw(GLBUS_PORT_OUT, 317);
+  _asm mov ecx, 317;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex2d(GLdouble x, GLdouble y) {
-  _outpw(GLBUS_PORT_OUT, 318);
-  _outpd(GLBUS_PORT_OUT, x);
-  _outpd(GLBUS_PORT_OUT, y);
+  _asm mov ecx, 318;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex2dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 319);
+  _asm mov ecx, 319;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex2f(GLfloat x, GLfloat y) {
-  _outpw(GLBUS_PORT_OUT, 320);
-  _outpd(GLBUS_PORT_OUT, x);
-  _outpd(GLBUS_PORT_OUT, y);
+  _asm mov ecx, 320;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex2fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 321);
+  _asm mov ecx, 321;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex2i(GLint x, GLint y) {
-  _outpw(GLBUS_PORT_OUT, 322);
-  _outpd(GLBUS_PORT_OUT, x);
-  _outpd(GLBUS_PORT_OUT, y);
+  _asm mov ecx, 322;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex2iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 323);
+  _asm mov ecx, 323;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex2s(GLshort x, GLshort y) {
-  _outpw(GLBUS_PORT_OUT, 324);
-  _outpd(GLBUS_PORT_OUT, x);
-  _outpd(GLBUS_PORT_OUT, y);
+  _asm mov ecx, 324;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex2sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 325);
+  _asm mov ecx, 325;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex3d(GLdouble x, GLdouble y, GLdouble z) {
-  _outpw(GLBUS_PORT_OUT, 326);
+  _asm mov ecx, 326;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex3dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 327);
+  _asm mov ecx, 327;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex3f(GLfloat x, GLfloat y, GLfloat z) {
-  _outpw(GLBUS_PORT_OUT, 328);
+  _asm mov ecx, 328;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex3fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 329);
+  _asm mov ecx, 329;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex3i(GLint x, GLint y, GLint z) {
-  _outpw(GLBUS_PORT_OUT, 330);
+  _asm mov ecx, 330;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex3iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 331);
+  _asm mov ecx, 331;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex3s(GLshort x, GLshort y, GLshort z) {
-  _outpw(GLBUS_PORT_OUT, 332);
+  _asm mov ecx, 332;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex3sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 333);
+  _asm mov ecx, 333;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex4d(GLdouble x, GLdouble y, GLdouble z,
                                    GLdouble w) {
-  _outpw(GLBUS_PORT_OUT, 334);
+  _asm mov ecx, 334;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex4dv(const GLdouble *v) {
-  _outpw(GLBUS_PORT_OUT, 335);
+  _asm mov ecx, 335;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex4f(GLfloat x, GLfloat y, GLfloat z, GLfloat w) {
-  _outpw(GLBUS_PORT_OUT, 336);
+  _asm mov ecx, 336;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex4fv(const GLfloat *v) {
-  _outpw(GLBUS_PORT_OUT, 337);
+  _asm mov ecx, 337;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex4i(GLint x, GLint y, GLint z, GLint w) {
-  _outpw(GLBUS_PORT_OUT, 338);
+  _asm mov ecx, 338;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex4iv(const GLint *v) {
-  _outpw(GLBUS_PORT_OUT, 339);
+  _asm mov ecx, 339;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex4s(GLshort x, GLshort y, GLshort z, GLshort w) {
-  _outpw(GLBUS_PORT_OUT, 340);
+  _asm mov ecx, 340;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertex4sv(const GLshort *v) {
-  _outpw(GLBUS_PORT_OUT, 341);
+  _asm mov ecx, 341;
+  Signal();
 }
 DLLEXPORT void APIENTRY glVertexPointer(GLint size, GLenum type, GLsizei stride,
                                         const GLvoid *pointer) {
-  _outpw(GLBUS_PORT_OUT, 342);
+  _asm mov ecx, 342;
+  Signal();
 }
 DLLEXPORT void APIENTRY glViewport(GLint x, GLint y, GLsizei width,
                                    GLsizei height) {
-  _outpw(GLBUS_PORT_OUT, 343);
-  _outpd(GLBUS_PORT_OUT, x);
-  _outpd(GLBUS_PORT_OUT, y);
-  _outpd(GLBUS_PORT_OUT, width);
-  _outpd(GLBUS_PORT_OUT, height);
+  _asm mov ecx, 343;
+  Signal();
 }
 
 /* EXT_vertex_array */
@@ -1297,72 +1687,92 @@ typedef struct tagPIXELFORMATDESCRIPTOR {
 #define PFD_STEREO_DONTCARE 0x80000000
 
 DLLEXPORT BOOL APIENTRY wglCopyContext(HGLRC a, HGLRC b, UINT c) {
-  _outpw(GLBUS_PORT_OUT, 344);
+  _asm mov ecx, 344;
+  Signal();
 }
 DLLEXPORT HGLRC APIENTRY wglCreateContext(HDC a) {
-  _outpw(GLBUS_PORT_OUT, 345);
+  _asm mov ecx, 345;
+  Signal();
 }
 DLLEXPORT HGLRC APIENTRY wglCreateLayerContext(HDC a, int b) {
-  _outpw(GLBUS_PORT_OUT, 346);
+  _asm mov ecx, 346;
+  Signal();
 }
 DLLEXPORT BOOL APIENTRY wglDeleteContext(HGLRC a) {
-  _outpw(GLBUS_PORT_OUT, 347);
+  _asm mov ecx, 347;
+  Signal();
 }
-DLLEXPORT HGLRC APIENTRY wglGetCurrentContext() { _outpw(GLBUS_PORT_OUT, 348); }
-DLLEXPORT HDC APIENTRY wglGetCurrentDC() { _outpw(GLBUS_PORT_OUT, 349); }
-DLLEXPORT PROC APIENTRY wglGetProcAddress(LPCSTR a) {
-  _outpw(GLBUS_PORT_OUT, 350);
+DLLEXPORT HGLRC APIENTRY wglGetCurrentContext() {
+  _asm mov ecx, 348;
+  Signal();
+}
+DLLEXPORT HDC APIENTRY wglGetCurrentDC() {
+  _asm mov ecx, 349;
+  Signal();
 }
 DLLEXPORT BOOL APIENTRY wglMakeCurrent(HDC a, HGLRC b) {
-  _outpw(GLBUS_PORT_OUT, 351);
+  _asm mov ecx, 351;
+  Signal();
 }
 DLLEXPORT BOOL APIENTRY wglShareLists(HGLRC a, HGLRC b) {
-  _outpw(GLBUS_PORT_OUT, 352);
+  _asm mov ecx, 352;
+  Signal();
 }
 DLLEXPORT BOOL APIENTRY wglUseFontBitmapsA(HDC a, DWORD b, DWORD c, DWORD d) {
-  _outpw(GLBUS_PORT_OUT, 353);
+  _asm mov ecx, 353;
+  Signal();
 }
 DLLEXPORT BOOL APIENTRY wglUseFontBitmapsW(HDC a, DWORD b, DWORD c, DWORD d) {
-  _outpw(GLBUS_PORT_OUT, 354);
+  _asm mov ecx, 354;
+  Signal();
 }
 DLLEXPORT BOOL APIENTRY wglUseFontOutlinesA(HDC a, DWORD b, DWORD c, DWORD d,
                                             FLOAT e, FLOAT f, int g,
                                             LPGLYPHMETRICSFLOAT h) {
-  _outpw(GLBUS_PORT_OUT, 355);
+  _asm mov ecx, 355;
+  Signal();
 }
 DLLEXPORT BOOL APIENTRY wglUseFontOutlinesW(HDC a, DWORD b, DWORD c, DWORD d,
                                             FLOAT e, FLOAT f, int g,
                                             LPGLYPHMETRICSFLOAT h) {
-  _outpw(GLBUS_PORT_OUT, 356);
+  _asm mov ecx, 356;
+  Signal();
 }
 DLLEXPORT BOOL APIENTRY wglDescribeLayerPlane(HDC a, int b, int c, UINT d,
                                               LPLAYERPLANEDESCRIPTOR e) {
-  _outpw(GLBUS_PORT_OUT, 357);
+  _asm mov ecx, 357;
+  Signal();
 }
 DLLEXPORT int APIENTRY wglSetLayerPaletteEntries(HDC a, int b, int c, int d,
                                                  COLORREF *e) {
-  _outpw(GLBUS_PORT_OUT, 358);
+  _asm mov ecx, 358;
+  Signal();
 }
 DLLEXPORT int APIENTRY wglGetLayerPaletteEntries(HDC a, int b, int c, int d,
                                                  COLORREF *e) {
-  _outpw(GLBUS_PORT_OUT, 359);
+  _asm mov ecx, 359;
+  Signal();
 }
 DLLEXPORT BOOL APIENTRY wglRealizeLayerPalette(HDC a, int b, BOOL c) {
-  _outpw(GLBUS_PORT_OUT, 360);
+  _asm mov ecx, 360;
+  Signal();
 }
 DLLEXPORT BOOL APIENTRY wglSwapLayerBuffers(HDC a, UINT b) {
-  _outpw(GLBUS_PORT_OUT, 361);
+  _asm mov ecx, 361;
+  Signal();
 }
 
 DLLEXPORT int APIENTRY wglChoosePixelFormat(HDC hdc,
                                             const PIXELFORMATDESCRIPTOR *ppfd) {
-  _outpw(GLBUS_PORT_OUT, 362);
+  _asm mov ecx, 362;
+  Signal();
   return 1;
 }
 DLLEXPORT int APIENTRY wglDescribePixelFormat(HDC hdc, int iPixelFormat,
                                               UINT nBytes,
                                               LPPIXELFORMATDESCRIPTOR ppfd) {
-  _outpw(GLBUS_PORT_OUT, 363);
+  _asm mov ecx, 363;
+  Signal();
   ppfd->nSize = sizeof(PIXELFORMATDESCRIPTOR);
   ppfd->nVersion = 1;
   ppfd->dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL;
@@ -1392,15 +1802,68 @@ DLLEXPORT int APIENTRY wglDescribePixelFormat(HDC hdc, int iPixelFormat,
   return 1;
 }
 DLLEXPORT void APIENTRY wglGetDefaultProcAddress() {
-  _outpw(GLBUS_PORT_OUT, 364);
+  _asm mov ecx, 364;
+  Signal();
 }
 DLLEXPORT int APIENTRY wglGetPixelFormat(HDC hdc) {
-  _outpw(GLBUS_PORT_OUT, 365);
+  _asm mov ecx, 365;
+  Signal();
   return 1;
 }
 DLLEXPORT BOOL APIENTRY wglSetPixelFormat(HDC hdc, int iPixelFormat,
                                           const PIXELFORMATDESCRIPTOR *ppfd) {
-  _outpw(GLBUS_PORT_OUT, 366);
+  _asm mov ecx, 366;
+  Signal();
   return 1;
 }
-DLLEXPORT void APIENTRY wglSwapBuffers() { _outpw(GLBUS_PORT_OUT, 367); }
+DLLEXPORT void APIENTRY wglSwapBuffers() {
+  _asm mov ecx, 367;
+  Signal();
+}
+
+DLLEXPORT void APIENTRY glAddSwapHintRectWIN(GLint x, GLint y, GLsizei width,
+                                             GLsizei height) {
+  _asm mov ecx, 368;
+  Signal();
+}
+DLLEXPORT void APIENTRY glColorTableEXT(GLenum target, GLenum internalFormat,
+                                        GLsizei width, GLenum format,
+                                        GLenum type, const GLvoid *data) {
+  _asm mov ecx, 369;
+  Signal();
+}
+DLLEXPORT void APIENTRY glColorSubTableEXT(GLenum target, GLsizei start,
+                                           GLsizei count, GLenum format,
+                                           GLenum type, const GLvoid *data) {
+  _asm mov ecx, 370;
+  Signal();
+}
+
+DLLEXPORT PROC APIENTRY wglGetProcAddress(LPCSTR a) {
+  if (strcmp(a, "glAddSwapHintRectWIN") == 0) {
+    return (int (*)())glAddSwapHintRectWIN;
+  } else if (strcmp(a, "glColorTableEXT") == 0) {
+    return (int (*)())glColorTableEXT;
+  } else if (strcmp(a, "glColorSubTableEXT") == 0) {
+    return (int (*)())glColorSubTableEXT;
+  } else {
+    _asm mov ecx, 350;
+    Signal();
+  }
+}
+
+DLLEXPORT const GLubyte *APIENTRY glGetString(GLenum name) {
+  switch (name) {
+    case GL_VENDOR:
+      return "";
+    case GL_RENDERER:
+      return "";
+    case GL_VERSION:
+      return "";
+    case GL_EXTENSIONS:
+      return "";
+    default:
+      _asm mov ecx, 125;
+      Signal();
+  }
+}

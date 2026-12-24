@@ -46,10 +46,15 @@ printf '\x64' | dd of=os.img bs=1 seek=32278 count=4 conv=notrunc
 
 for f in ../../win-runtime/filesystem/*;
 do
-  mcopy -i os.img@@32256 -s "$f" ::/;
+  mcopy -D overwrite -i os.img@@32256 -s "$f" ::/;
 done
 
 for f in ../../win-runtime/filesystem-shellapi/*;
 do
-  mcopy -i os.img@@32256 -s "$f" ::/;
+  mcopy -D overwrite -i os.img@@32256 -s "$f" ::/;
+done
+
+for f in ../../win-runtime/filesystem-optional/*;
+do
+  mcopy -D overwrite -i os.img@@32256 -s "$f" ::/;
 done

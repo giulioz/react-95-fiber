@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef } from 'react';
-import { EventPayload, ResponseType } from '../emulator95/emulator';
-import { useWin95, Win95Ref } from '../reconciler/Win95';
+import { useWin95 } from '../reconciler/Win95';
 import { WS_VISIBLE, WS_CHILD, WM_COMMAND, BS_CHECKBOX, BM_GETCHECK, BM_SETCHECK, BST_CHECKED, BST_UNCHECKED } from '../emulator95/constants';
 
 export function Checkbox({
@@ -22,12 +21,12 @@ export function Checkbox({
 }) {
   const { api } = useWin95();
 
-  const buttonRef = useRef<{ id: number }>();
+  const buttonRef = useRef<{ hwnd: number }>();
   const handleEvent = useCallback(
     async (e: EventPayload) => {
       if (buttonRef.current && e.type === ResponseType.Res_WinProc && e.message === WM_COMMAND) {
-        const checked = await api.sendMessage(buttonRef.current.id, BM_GETCHECK, 0, 0);
-        api.sendMessage(buttonRef.current.id, BM_SETCHECK, checked ? BST_UNCHECKED : BST_CHECKED, 0);
+        const checked = await api.sendMessage(buttonRef.current.hwnd, BM_GETCHECK, 0, 0);
+        api.sendMessage(buttonRef.current.hwnd, BM_SETCHECK, checked ? BST_UNCHECKED : BST_CHECKED, 0);
         onChange && onChange(checked === BST_UNCHECKED);
       }
     },
@@ -36,7 +35,7 @@ export function Checkbox({
 
   useEffect(() => {
     if (buttonRef.current) {
-      api.sendMessage(buttonRef.current.id, BM_SETCHECK, value ? BST_CHECKED : BST_UNCHECKED, 0);
+      api.sendMessage(buttonRef.current.hwnd, BM_SETCHECK, value ? BST_CHECKED : BST_UNCHECKED, 0);
     }
   }, [value]);
 

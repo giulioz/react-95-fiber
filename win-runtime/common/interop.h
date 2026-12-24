@@ -22,6 +22,20 @@ typedef enum RpcAdapterCommand_HOST {
   RPC_HOST_CALL_STUB_OPENGL32 = 4,
 } RpcAdapterCommand_HOST;
 
+#define RPC_HOST_RETURN 2
+#define RPC_HOST_CALLBACK 3
+
+typedef struct RpcBlock {
+  // The command to execute
+  RpcAdapterCommand_GUEST command;
+  // The pointer to call
+  unsigned long callPtr;
+  // The stack size of the called procedure
+  unsigned long stackSize;
+  // The total size of the data after this block
+  unsigned long payloadSize;
+} RpcBlockHeader;
+
 typedef struct RpcBuffer {
   RpcAdapterCommand_GUEST command;
   unsigned long returnValue;
@@ -45,6 +59,7 @@ void ExecuteLibFunction();
 unsigned long JsEval(char *strPtr);
 unsigned long JsCall(unsigned short interfaceId, void *dataPtr,
                      unsigned long dataSize);
+void JsDebugString(char *string);
 
 #ifdef __cplusplus
 }

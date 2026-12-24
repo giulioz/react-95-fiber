@@ -1,20 +1,24 @@
 import React, { useEffect, useRef } from 'react';
 import { useWin95 } from '../reconciler/Win95';
 import { WS_VISIBLE, WS_CHILD, SS_ICON, STM_SETICON } from '../emulator95/constants';
+import { WindowInstance } from '../reconciler/types.d';
 
 export function Icon({ iconId, iconFile = 'shell32.dll', x, y, w, h }: { iconId: number; iconFile?: string; x: number; y: number; w: number; h: number }) {
-  const { api } = useWin95();
-  const staticRef = useRef<{ id: number }>();
+  const { rpcAdapterRef } = useWin95();
+  const staticRef = useRef<WindowInstance>();
 
   useEffect(() => {
-    async function loadIcon() {
-      const iconHandle = await api.extractIcon(iconFile, iconId);
-      if (iconHandle && staticRef.current) {
-        api.sendMessage(staticRef.current.id, STM_SETICON, iconHandle, 0);
-      }
+    async function load() {
+      const staticHwnd = await staticRef.current?.window.waitForReady();
+      return rpcAdapterRef.current?.runSync(async () => {
+        const iconHandle = await rpcAdapterRef.current?.wrappers.shell32.ExtractIconA(0, iconFile, iconId);
+        if (iconHandle && staticHwnd) {
+          return rpcAdapterRef.current?.wrappers.user32.SendMessageA(staticHwnd, STM_SETICON, iconHandle, 0);
+        }
+      });
     }
-    loadIcon();
-  }, [iconFile, iconId]);
+    load();
+  }, [iconFile, iconId, rpcAdapterRef]);
 
-  return <w95Window ref={staticRef} type='Static' params={WS_VISIBLE | WS_CHILD | SS_ICON} x={x} y={y} w={w} h={h} />;
+  return <window ref={staticRef} wndClass='Static' dwStyle={WS_VISIBLE | WS_CHILD | SS_ICON} X={x} Y={y} nWidth={w} nHeight={h} />;
 }

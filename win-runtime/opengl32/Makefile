@@ -23,7 +23,4 @@ $(BIN): $(OBJ)
 opengl.obj: opengl.c
 	$(CC) /c opengl.c /Feopengl.obj $(CXXFLAGS)
 
-second.obj: second.c
-	$(CC) /c second.c /Fesecond.obj $(CXXFLAGS)
-
 cl openglTest.c /IZ:\opt\vc\INCLUDE

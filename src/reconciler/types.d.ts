@@ -1,34 +1,32 @@
+import React from 'react';
+import { WindowClass } from '../wrapper/WindowClass';
+import { Window, WindowParameters } from '../wrapper/Window';
+import { Win95Ref } from './Win95';
+import { Font, FontParameters } from '../wrapper/Font';
+
+export type R95FiberElements = {
+  window: {
+    ref?: React.Ref<WindowInstance | null | undefined>;
+    wndClass: string | WindowClass;
+    children?: React.ReactNode;
+  } & WindowParameters;
+  font: {
+    ref?: React.Ref<{ id: number } | null | undefined>;
+  } & FontParameters;
+};
+
+export type RootInstance = { type: 'root'; state: any; root?: RootInstance } & Win95Ref;
+export type TextInstance = { type: 'text'; text: string; root?: RootInstance };
+export type WindowInstance = { type: 'window'; window: Window; root?: RootInstance; rootWindowInstance?: WindowInstance };
+export type FontInstance = { type: 'font'; root?: RootInstance; font: Font };
+export type InstanceType = RootInstance | WindowInstance | TextInstance | FontInstance;
+
+export type AllPropsType = R95FiberElements[keyof R95FiberElements];
+
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace
   namespace JSX {
-    interface IntrinsicElements {
-      w95Window: {
-        ref?: React.Ref<{ hwnd: number } | null | undefined>;
-        type: 'Button' | 'Static' | 'Edit' | 'WindowsApp';
-        text?: string;
-        extStyle?: number;
-        params: number;
-        x: number;
-        y: number;
-        w: number;
-        h: number;
-        menuId?: number;
-        children?: null | string | JSX.Element | (string | JSX.Element | null)[];
-        onEvent?: (e: EventPayload, ref: Win95Ref) => void;
-        onReady?: () => void;
-      };
-
-      w95Font: {
-        ref?: React.Ref<{ id: number } | null | undefined>;
-        width?: number;
-        height?: number;
-        weight?: number;
-        italic?: boolean;
-        underline?: boolean;
-        strikeOut?: boolean;
-        faceName?: string;
-      };
-    }
+    interface IntrinsicElements extends R95FiberElements {}
   }
 }
 

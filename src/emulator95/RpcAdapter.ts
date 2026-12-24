@@ -1,5 +1,8 @@
 import { OpenGL32 } from './stubs/opengl32';
 import { createMutex, readMemString, translateVirtualToPhysical, writeMemString } from './utils';
+import { Gdi32 } from './wrappers/gdi32';
+import { Kernel32 } from './wrappers/kernel32';
+import { Shell32 } from './wrappers/shell32';
 import { User32 } from './wrappers/user32';
 
 export const RPC_PORT_IN = 0x504;
@@ -32,12 +35,17 @@ export class RpcAdapter {
 
   remoteCallStack: { continueFn: (value: number) => void }[] = [];
   syncMutex = createMutex();
+  callMutex = createMutex();
+  callbackMutex = createMutex();
 
   libsCache = new Map<string, number>();
   procsCache = new Map<string, number>();
 
   wrappers = {
     user32: new User32(this),
+    shell32: new Shell32(this),
+    kernel32: new Kernel32(this),
+    gdi32: new Gdi32(this),
   };
 
   stubs = {
@@ -49,7 +57,7 @@ export class RpcAdapter {
   callbackPtr = 0;
   lastCallback = 0;
   callbacks = new Map<number, Function>();
-  inCallback = false;
+  callbackLevel = 0;
 
   constructor(public cpu: any, onReady: () => void) {
     cpu.io.register_write(
@@ -80,16 +88,19 @@ export class RpcAdapter {
           case RpcAdapterCommand_HOST.RPC_HOST_RETURN: {
             const returnValue = this.cpu.mem32s[this.bufferPtr / 4 + 1];
             const callStackEntry = this.remoteCallStack.pop();
+            console.log('return', returnValue, '(count', this.remoteCallStack.length, ')');
             if (callStackEntry) callStackEntry.continueFn(returnValue);
             break;
           }
 
           case RpcAdapterCommand_HOST.RPC_HOST_CALLBACK: {
-            this.inCallback = true;
+            console.log('CALLBACK');
+            this.callbackLevel += 1;
             this.cpu.mem32s[this.bufferPtr / 4] = RpcAdapterCommand_GUEST.RPC_CMD_NOOP;
             await Promise.all(Array.from(this.callbacks.values()).map(cb => cb()));
             this.cpu.mem32s[this.bufferPtr / 4] = RpcAdapterCommand_GUEST.RPC_CMD_END_CALLBACK;
-            this.inCallback = false;
+            this.callbackLevel -= 1;
+            console.log('END CALLBACK');
             break;
           }
 
@@ -104,12 +115,16 @@ export class RpcAdapter {
 
   async cacheAll() {
     await this.wrappers.user32.cacheAll();
+    await this.wrappers.shell32.cacheAll();
+    await this.wrappers.kernel32.cacheAll();
+    await this.wrappers.gdi32.cacheAll();
   }
 
-  async runSync(fn: (rpcAdapter: RpcAdapter) => Promise<void> | void) {
+  async runSync<T>(fn: (rpcAdapter: RpcAdapter) => Promise<T> | T) {
     await this.syncMutex.lock();
-    await fn(this);
+    const result = await fn(this);
     this.syncMutex.unlock();
+    return result;
   }
 
   async loadLibrary(name: string): Promise<number> {
@@ -141,6 +156,7 @@ export class RpcAdapter {
   }
 
   async beginCall() {
+    if (this.callbackLevel === 0) await this.callMutex.lock();
     this.paramsPtr = this.bufferPtr + this.bufferParamsOffset;
     this.moreDataAmount = 0;
   }
@@ -175,6 +191,31 @@ export class RpcAdapter {
     return vrtPtr;
   }
 
+  addStructParamAdvanced(data: { byteSize: number; value: number; signed: boolean }[], totalParamsLength: number, noAdd = false) {
+    const vrtPtr = this.bufferPtrVrt + this.bufferParamsOffset + totalParamsLength + this.moreDataAmount;
+    let soFar = 0;
+    data.forEach(d => {
+      const buf = new ArrayBuffer(d.byteSize);
+      const dv = new DataView(buf);
+      if (d.byteSize === 1 && d.signed) dv.setInt8(0, d.value);
+      if (d.byteSize === 1 && !d.signed) dv.setUint8(0, d.value);
+      if (d.byteSize === 2 && d.signed) dv.setInt16(0, d.value, true);
+      if (d.byteSize === 2 && !d.signed) dv.setUint16(0, d.value, true);
+      if (d.byteSize === 4 && d.signed) dv.setInt32(0, d.value, true);
+      if (d.byteSize === 4 && !d.signed) dv.setUint32(0, d.value, true);
+      for (let i = 0; i < buf.byteLength; i++) {
+        this.cpu.mem8[this.bufferPtr + this.bufferParamsOffset + totalParamsLength + this.moreDataAmount + soFar + i] = dv.getUint8(i);
+      }
+      soFar += d.byteSize;
+    });
+    this.moreDataAmount += data.length * 4;
+    if (!noAdd) {
+      this.cpu.mem32s[this.paramsPtr / 4] = vrtPtr;
+      this.paramsPtr += 4;
+    }
+    return vrtPtr;
+  }
+
   addFunctionParam(fn: Function, noAdd = false) {
     const id = this.lastCallback;
     this.callbacks.set(id, fn);
@@ -190,12 +231,15 @@ export class RpcAdapter {
       this.cpu.mem32s[this.bufferPtr / 4 + 3] = stackSize;
       this.rawSend(async ? RpcAdapterCommand_GUEST.RPC_CMD_CALL_ASYNC : RpcAdapterCommand_GUEST.RPC_CMD_CALL);
     });
+    console.log('unlocking', this.callbackLevel);
+    if (this.callbackLevel === 0) this.callMutex.unlock();
     return result;
   }
 
   async callFull(lib: string, fn: string, stackSize: number, async = false): Promise<number> {
     const libPtr = await this.loadLibrary(lib);
     const procPtr = await this.getProcAddress(libPtr, fn);
+    console.log('calling', fn);
     return this.call(procPtr, stackSize, async);
   }
 
@@ -206,7 +250,7 @@ export class RpcAdapter {
 
   private rawSend(command: RpcAdapterCommand_GUEST) {
     this.cpu.mem32s[this.bufferPtr / 4] = command;
-    if (!this.inCallback) {
+    if (this.callbackLevel === 0) {
       this.cpu.device_lower_irq(RPC_IRQ);
       this.cpu.device_raise_irq(RPC_IRQ);
     }

@@ -1,5 +1,5 @@
 import { RpcAdapter } from '../RpcAdapter';
-import { readMemString, translatePhysicalToVirtual } from '../utils';
+import { readMemString, translatePhysicalToVirtual, translateVirtualToPhysical } from '../utils';
 
 export class User32 {
   constructor(private rpcAdapter: RpcAdapter) {}
@@ -14,6 +14,8 @@ export class User32 {
       await this.rpcAdapter.cacheEntry('user32.dll', 'DestroyWindow');
       await this.rpcAdapter.cacheEntry('user32.dll', 'SetWindowTextA');
       await this.rpcAdapter.cacheEntry('user32.dll', 'GetWindowTextA');
+      await this.rpcAdapter.cacheEntry('user32.dll', 'SetParent');
+      await this.rpcAdapter.cacheEntry('user32.dll', 'SetMenu');
       await this.rpcAdapter.cacheEntry('user32.dll', 'DestroyIcon');
       await this.rpcAdapter.cacheEntry('user32.dll', 'SendMessageA');
       await this.rpcAdapter.cacheEntry('user32.dll', 'SetWindowLongA');
@@ -21,8 +23,6 @@ export class User32 {
       await this.rpcAdapter.cacheEntry('user32.dll', 'ShowWindow');
       await this.rpcAdapter.cacheEntry('user32.dll', 'EnumDisplaySettingsA');
       await this.rpcAdapter.cacheEntry('user32.dll', 'ChangeDisplaySettingsA');
-      await this.rpcAdapter.cacheEntry('shell32.dll', 'ExtractIconA');
-      await this.rpcAdapter.cacheEntry('kernel32.dll', 'GetCurrentThreadId');
     });
   }
 
@@ -139,8 +139,22 @@ export class User32 {
     this.rpcAdapter.addIntParam(lpString);
     this.rpcAdapter.addIntParam(hWnd);
     const result = await this.rpcAdapter.callFull('user32.dll', 'GetWindowTextA', 12);
-    const string = readMemString(this.rpcAdapter.cpu, translatePhysicalToVirtual(lpString, this.rpcAdapter.cpu));
+    const string = readMemString(this.rpcAdapter.cpu, translateVirtualToPhysical(lpString, this.rpcAdapter.cpu), result);
     return [result, string];
+  }
+
+  async SetParent(hWndChild: number, hWndNewParent: number): Promise<number> {
+    await this.rpcAdapter.beginCall();
+    this.rpcAdapter.addIntParam(hWndNewParent);
+    this.rpcAdapter.addIntParam(hWndChild);
+    return this.rpcAdapter.callFull('user32.dll', 'SetParent', 8);
+  }
+
+  async SetMenu(hWnd: number, hMenu: number): Promise<number> {
+    await this.rpcAdapter.beginCall();
+    this.rpcAdapter.addIntParam(hMenu);
+    this.rpcAdapter.addIntParam(hWnd);
+    return this.rpcAdapter.callFull('user32.dll', 'SetMenu', 8);
   }
 
   async DestroyIcon(hIcon: number) {
@@ -194,34 +208,9 @@ export class User32 {
     this.rpcAdapter.addIntParam(lpDevMode);
     return this.rpcAdapter.callFull('user32.dll', 'ChangeDisplaySettingsA', 8);
   }
-
-  // shell32.dll
-  async ExtractIconA(hInst: number, lpszExeFileName: string | number, nIconIndex: number) {
-    await this.rpcAdapter.beginCall();
-    this.rpcAdapter.addIntParam(nIconIndex);
-    typeof lpszExeFileName === 'string' ? this.rpcAdapter.addStringParam(lpszExeFileName, 12) : this.rpcAdapter.addIntParam(lpszExeFileName);
-    this.rpcAdapter.addIntParam(hInst);
-    return this.rpcAdapter.callFull('shell32.dll', 'ExtractIconA', 12);
-  }
-
-  // kernel32.dll
-  async GetCurrentThreadId() {
-    await this.rpcAdapter.beginCall();
-    return this.rpcAdapter.callFull('kernel32.dll', 'GetCurrentThreadId', 0);
-  }
-
-  // gdi32.dll
-  async CreateFontIndirectA() {
-    // TODO
-  }
-
-  // gdi32.dll
-  async DeleteObject() {
-    // TODO
-  }
 }
 
-interface WNDCLASSEXA {
+export interface WNDCLASSEXA {
   cbSize: number;
   style: number;
   lpfnWndProc: Function | number;

@@ -1,7 +1,18 @@
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useWin95 } from '../reconciler/Win95';
-import { CW_USEDEFAULT, WS_OVERLAPPEDWINDOW, WM_CLOSE } from '../emulator95/constants';
-import { EventPayload, ResponseType } from '../emulator95/emulator';
+import { CW_USEDEFAULT, WS_OVERLAPPEDWINDOW } from '../emulator95/constants';
+import { WindowClass } from '../wrapper/WindowClass';
+import { EventManager } from '../wrapper/EventManager';
+import { WindowInstance } from '../reconciler/types.d';
+
+// TODO: move in reconciler
+export const globalEventManager = new EventManager();
+
+// TODO: support multiple
+export const globalCustomWndClass = new WindowClass('GlobalCustom', {}, async (rpcAdapter, hwnd, message, wParam, hParam) => {
+  globalEventManager.fire(rpcAdapter, hwnd, message, wParam, hParam);
+  return null;
+});
 
 export function Window({
   title,
@@ -10,52 +21,55 @@ export function Window({
   w,
   h,
   children,
-  params,
+  style,
   open,
   onClose,
-}: {
+}: React.PropsWithChildren<{
   title?: string;
   x?: number;
   y?: number;
   w: number;
   h: number;
-  children?: null | JSX.Element | (JSX.Element | null)[];
-  params?: number;
+  style?: number;
   open?: boolean;
   onClose?: () => void;
-}) {
-  const windowRef = useRef<{ id: number }>();
-  const { api } = useWin95();
+}>) {
+  const windowRef = useRef<WindowInstance>();
+  const { rpcAdapterRef } = useWin95();
 
   useEffect(() => {
-    if (windowRef.current) {
-      api.showWindow(windowRef.current?.id, open === false ? 0 : 1);
+    async function show() {
+      if (!rpcAdapterRef.current) return;
+      rpcAdapterRef.current.runSync(async rpcAdapter => {
+        // This getHandle is actually what fires the window and children creation!
+        const hwnd = await windowRef.current?.window.getHandle(rpcAdapter);
+        if (hwnd) await rpcAdapter.wrappers.user32.ShowWindow(hwnd, open === false ? 0 : 1);
+      });
     }
-  }, [open]);
+    show();
+  }, [open, rpcAdapterRef]);
 
-  const handleEvent = useCallback(
-    (e: EventPayload) => {
-      if (e.type === ResponseType.Res_WinProc && e.message === WM_CLOSE && e.hwnd === windowRef.current?.id && onClose) {
-        onClose();
-      }
-    },
-    [onClose],
-  );
+  // const handleEvent = useCallback(
+  //   (e: EventPayload) => {
+  //     if (e.type === ResponseType.Res_WinProc && e.message === WM_CLOSE && e.hwnd === windowRef.current?.hwnd && onClose) {
+  //       onClose();
+  //     }
+  //   },
+  //   [onClose],
+  // );
 
   return (
-    <w95Window
+    <window
+      wndClass={globalCustomWndClass}
       ref={windowRef}
-      type='WindowsApp'
-      text={title || ''}
-      params={params === undefined ? WS_OVERLAPPEDWINDOW : params}
-      menuId={0}
-      x={x === undefined ? CW_USEDEFAULT : x}
-      y={y === undefined ? CW_USEDEFAULT : y}
-      w={w}
-      h={h}
-      onEvent={handleEvent}
+      nWidth={w}
+      nHeight={h}
+      lpWindowName={title || ''}
+      dwStyle={style ?? WS_OVERLAPPEDWINDOW}
+      X={x === undefined ? CW_USEDEFAULT : x}
+      Y={y === undefined ? CW_USEDEFAULT : y}
     >
       {children}
-    </w95Window>
+    </window>
   );
 }

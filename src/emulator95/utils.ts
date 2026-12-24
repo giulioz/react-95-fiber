@@ -69,7 +69,7 @@ export function translateVirtualToPhysical(address: number, cpu: any) {
   const pages = getPageDirectory(cpu);
   for (let i = 0; i < pages.length; i++) {
     const page = pages[i];
-    const lower = address ^ page.virt;
+    const lower = (address ^ page.virt) >>> 0;
     if (lower <= 0xfff) {
       return page.phys | lower;
     }
@@ -81,7 +81,7 @@ export function translatePhysicalToVirtual(address: number, cpu: any) {
   const pages = getPageDirectory(cpu);
   for (let i = 0; i < pages.length; i++) {
     const page = pages[i];
-    const lower = address ^ page.phys;
+    const lower = (address ^ page.phys) >>> 0;
     if (lower <= 0xfff) {
       return page.virt | lower;
     }

@@ -3383,6 +3383,9 @@ higher than the actual number of bytes written may be reported."
   ff,ff,00,ff,ff,ff,00,ff,ff,ff,00,ff,ff,ff,00,ff,ff,ff,00
 
 [HKEY_USERS\.Default\Control Panel\desktop]
+"DragFullWindows"="1"
+"FontSmoothing"="0"
+"UserPreferencemask"=hex:ae,00,00,00
 "Wallpaper"=""
 "TileWallpaper"="0"
 "ScreenSaveLowPowerActive"="0"

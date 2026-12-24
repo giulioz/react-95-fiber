@@ -33,42 +33,6 @@ static DWORD irqHandle;
 static PVOID callback = 0;
 static PTCB appThread;
 
-static char buf[32] = {0};
-char* itoa(int val, int base) {
-  int i = 30;
-  for (; val && i; --i, val /= base) buf[i] = "0123456789abcdef"[val % base];
-  return &buf[i + 1];
-}
-
-struct SHEXPACKETWithFile {
-  SHEXPACKET info;
-  char exeName[32];
-} SHEXPACKETWithFile;
-
-const char* exeName = "notepad.exe";
-
-void ShellOpen() {
-  int i;
-  struct SHEXPACKETWithFile packet = {0};
-  struct SHEXPACKETWithFile* packetPtr = &packet;
-
-  packet.info.dwTotalSize = sizeof(SHEXPACKETWithFile);
-  packet.info.dwSize = sizeof(SHEXPACKET);
-  packet.info.ibOp = 0;
-  packet.info.ibFile = sizeof(SHEXPACKET);
-  packet.info.ibParams = 0;
-  packet.info.ibDir = 0;
-  packet.info.dwReserved = 0;
-  packet.info.nCmdShow = 1;
-  for (i = 0; i < 11; i++) {
-    packet.exeName[i] = exeName[i];
-  }
-
-  _asm push packetPtr;
-  VxDCall(_SHELL_ShellExecute);
-  _asm add esp, 4;
-}
-
 DWORD VXDINLINE Get_Cur_Thread_Handle_Fn() {
   DWORD hThread;
   VxDCall(Get_Cur_Thread_Handle);
@@ -89,9 +53,6 @@ void IntProc() {
   }
 
   VPICD_Phys_EOI(irqHandle);
-
-  // SHELL_SYSMODAL_Message(m_SysVmHandle, 0, itoa(handle, 16), "JSComm");
-  // SHELL_SYSMODAL_Message(m_SysVmHandle, 0, "Received", "JSComm");
 }
 
 BOOL _cdecl JSComm_DeviceInit() {
@@ -103,8 +64,6 @@ BOOL _cdecl JSComm_DeviceInit() {
   irqHandle = VPICD_Virtualize_IRQ(&irqDesc);
   VPICD_Phys_EOI(irqHandle);
   VPICD_Physically_Unmask(irqHandle);
-
-  // SHELL_SYSMODAL_Message(m_SysVmHandle, 0, "Loaded", "JSComm");
 
   return 1;
 }

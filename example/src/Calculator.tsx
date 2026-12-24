@@ -128,7 +128,7 @@ function CalculatorButton({
   return (
     <Button onClick={onClick} x={x} y={y} w={w} h={h}>
       {children}
-      <w95Font weight={700} />
+      <font weight={700} />
     </Button>
   );
 }

@@ -1,3 +1,6 @@
+#include "interop.h"
+
+#define DEBUG
 
 #define PRINTVAR(var) \
     do { \

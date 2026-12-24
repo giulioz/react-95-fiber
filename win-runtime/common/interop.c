@@ -1,4 +1,5 @@
-#include <interop.h>
+#include "interop.h"
+
 #include <string.h>
 
 RpcBuffer rpcBuffer = {0};
@@ -67,4 +68,19 @@ unsigned long JsCall(unsigned short interfaceId, void *dataPtr,
   _asm out dx, ax;
   _asm mov returnValue, eax;
   return returnValue;
+}
+
+void JsDebugString(char *string) {
+#ifndef _WIN32
+  __asm {
+    lds si, string
+    mov dx, 0xE9
+  again:
+    cmp BYTE PTR [si], 0
+    jz done
+    outsb
+    jmp again
+    done:
+  }
+#endif
 }

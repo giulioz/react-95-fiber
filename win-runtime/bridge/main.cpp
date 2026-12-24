@@ -71,8 +71,9 @@ void ExecRemote() {
 // sprintf(msgBuffer, "rpcBuffer.command: %d", rpcBuffer.command);
 // MessageBoxEx(NULL, msgBuffer, "Info", MB_OK, NULL);
 
-unsigned long ProcessCallback(unsigned long hwnd, unsigned long message,
-                              unsigned long wParam, unsigned long lParam) {
+unsigned long ProcessWndProcCallback(unsigned long hwnd, unsigned long message,
+                                     unsigned long wParam,
+                                     unsigned long lParam) {
   onACallback = true;
   callbackFinished = false;
   _asm mov ax, RPC_HOST_CALLBACK;
@@ -104,7 +105,7 @@ DWORD WINAPI ReceiverThread(LPVOID lpParam) {
   HANDLE hVxD = CreateFile("\\\\.\\jscomm.vxd", 0, 0, 0, 0, 0, 0);
   DeviceIoControl(hVxD, 1, &InterruptCallback, sizeof(void *), NULL, NULL, NULL,
                   NULL);
-  InitRPC((unsigned long)lpParam, ProcessCallback);
+  InitRPC((unsigned long)lpParam, ProcessWndProcCallback);
   while (true) {
     SleepEx(-1, true);
   }

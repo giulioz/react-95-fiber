@@ -9,28 +9,25 @@ import React, {
   forwardRef,
   useState,
   useCallback,
+  useMemo,
 } from 'react';
 import useMeasure from 'react-use-measure';
 import mergeRefs from 'react-merge-refs';
 import debounce from 'lodash/debounce';
-import { LOWORD } from '../emulator95/constants';
 import { Binaries, EmulatorAPI, EmulatorState, initEmulator } from '../emulator95/emulator';
 import { reconciler } from './reconciler';
+import { RpcAdapter } from '../emulator95/RpcAdapter';
+import { RootInstance } from './types.d';
 
 export interface Win95Ref {
-  state: EmulatorState;
-  api: EmulatorAPI;
+  state: EmulatorState | null;
+  api: EmulatorAPI | null;
+  rpcAdapterRef: { current: RpcAdapter | null };
+  getUniqueId(): number;
 }
 
-export type RootNode = Win95Ref & {
-  type: 'root';
-  root: RootNode;
-  id: 0;
-  events: Map<number, ((e: EventPayload) => void)[]>;
-};
-
 const context = createContext<Win95Ref | null>(null);
-const roots = new Map<HTMLDivElement, { root: any; state: RootNode }>();
+const roots = new Map<HTMLDivElement, { root: any; rootInstance: RootInstance }>();
 
 export function useWin95() {
   const value = useContext(context);
@@ -45,60 +42,53 @@ interface Win95Props {
   binaries: Binaries;
 }
 
+let currentId = 3;
+
 export function render(element: ReactNode, rootDiv: HTMLDivElement, w95Props: Omit<Win95Props, 'binaries'>, binaries: Binaries) {
   const store = roots.get(rootDiv);
   let root = store?.root;
-  const state = store?.state || {
-    state: null,
-    api: null,
-    type: 'root',
-    root: null,
-    id: 0,
-    events: new Map<number, (() => void)[]>(),
-  };
-  state.root = state;
+
+  // We need this ugly pattern to create a circular reference
+  const rootInstance =
+    store?.rootInstance ||
+    ({
+      state: null,
+      api: null,
+      rpcAdapterRef: { current: null },
+      type: 'root',
+      getUniqueId() {
+        return currentId++;
+      },
+    } as RootInstance);
+  rootInstance.root = rootInstance;
 
   if (!root) {
-    const emuReturn = initEmulator(
-      rootDiv,
-      {
-        onReady: () => {
-          w95Props.onReady?.();
+    const emuReturn = initEmulator(rootDiv, binaries, () => {
+      w95Props.onReady?.();
+      reconciler.updateContainer(<context.Provider value={rootInstance}>{element}</context.Provider>, root, null, () => undefined);
+    });
+    Object.assign(rootInstance, emuReturn);
 
-          reconciler.updateContainer(<context.Provider value={state as RootNode}>{element}</context.Provider>, root, null, () => undefined);
-        },
-        onEvent: e => {
-          if (e.type === ResponseType.Res_WinProc) {
-            const controlIdent = LOWORD(e.wParam);
-            const records = state.events.get(controlIdent);
-            if (records) records.forEach(r => r(e));
-          }
-        },
-      },
-      binaries,
-    );
-    Object.assign(state, emuReturn);
-
-    root = reconciler.createContainer(state, 1, false, null);
+    root = reconciler.createContainer(rootInstance, 1, false, null);
   }
 
-  roots.set(rootDiv, { root, state: state as RootNode });
+  roots.set(rootDiv, { root, rootInstance });
 
-  if (state.state?.ready) {
-    reconciler.updateContainer(<context.Provider value={state as RootNode}>{element}</context.Provider>, root, null, () => undefined);
+  if (rootInstance.state?.ready) {
+    reconciler.updateContainer(<context.Provider value={rootInstance}>{element}</context.Provider>, root, null, () => undefined);
   }
 
-  return state;
+  return rootInstance;
 }
 
 export function unmountComponentAtNode(rootDiv: HTMLDivElement) {
   const store = roots.get(rootDiv);
   if (!store) return;
 
-  const { root, state } = store;
+  const { root, rootInstance } = store;
 
-  state.state.v86Emulator.stop();
-  state.state.v86Emulator.destroy();
+  rootInstance.state.v86Emulator.stop();
+  rootInstance.state.v86Emulator.destroy();
 
   reconciler.updateContainer(null, root, null, () => {
     roots.delete(rootDiv);
@@ -110,7 +100,7 @@ export const Win95 = forwardRef<Win95Ref, PropsWithChildren<HTMLAttributes<HTMLD
   ref,
 ) {
   const emulatorDivRef = useRef<HTMLDivElement>(null);
-  const emulatorRef = useRef<Win95Ref>(null);
+  const emulatorRef = useRef<Win95Ref | null>(null);
   const [measureRef, bounds] = useMeasure();
   const [ready, setReady] = useState(false);
 
@@ -126,38 +116,50 @@ export const Win95 = forwardRef<Win95Ref, PropsWithChildren<HTMLAttributes<HTMLD
       },
       binaries,
     );
+
+    // Pass instance up via ref
     if (typeof ref === 'function') ref(emulatorRef.current);
     else if (ref) ref.current = emulatorRef.current;
-  }, [children, onReady]);
+  }, [children, onReady, binaries, ref]);
 
-  const debouncedUpdateRes = useCallback(
-    debounce((width: number, height: number) => emulatorRef.current?.api.setResolution(width, height), 300),
-    [],
-  );
+  // Update resolution on resize
+  const debouncedUpdateRes = useMemo(() => debounce((width: number, height: number) => emulatorRef.current?.api?.setResolution(width, height), 300), []);
   useLayoutEffect(() => {
     if (ready) {
       debouncedUpdateRes(bounds.width, bounds.height);
     }
-  }, [bounds, ready]);
+  }, [bounds, ready, debouncedUpdateRes]);
 
+  // Cleanup subrenderer on unmount
   useLayoutEffect(() => {
     const container = emulatorDivRef.current!;
     return () => unmountComponentAtNode(container);
   }, []);
 
-  function handleMouseMove(e: React.MouseEvent) {
+  // Mouse events
+  const handleMouseMove = useCallback(function handleMouseMove(e: React.MouseEvent) {
     if (!emulatorRef.current || !emulatorRef.current.api) return;
-    const rect = emulatorDivRef.current.getBoundingClientRect();
-    emulatorRef.current.api.setMousePos(e.clientX - rect.x, e.clientY - rect.y);
-  }
+    const rect = emulatorDivRef.current?.getBoundingClientRect();
+    if (rect) {
+      emulatorRef.current.api.setMousePos(e.clientX - rect.x, e.clientY - rect.y);
+    }
+  }, []);
+  const handleMouseDown = useCallback(function handleMouseDown(e: React.MouseEvent) {
+    if (!emulatorRef.current || !emulatorRef.current.api) return;
+    emulatorRef.current.api.sendMouseEvent(true, e.button as 0 | 2);
+  }, []);
+  const handleMouseUp = useCallback(function handleMouseUp(e: React.MouseEvent) {
+    if (!emulatorRef.current || !emulatorRef.current.api) return;
+    emulatorRef.current.api.sendMouseEvent(false, e.button as 0 | 2);
+  }, []);
 
   return (
     <div
       ref={mergeRefs([emulatorDivRef, measureRef])}
       onContextMenu={e => e.preventDefault()}
       onMouseMove={handleMouseMove}
-      onMouseDown={e => emulatorRef.current.api.sendMouseEvent(true, e.button as 0 | 2)}
-      onMouseUp={e => emulatorRef.current.api.sendMouseEvent(false, e.button as 0 | 2)}
+      onMouseDown={handleMouseDown}
+      onMouseUp={handleMouseUp}
       {...rest}
     >
       <div

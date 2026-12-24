@@ -86,7 +86,7 @@ ENDIF
     jmp _target
 ENDM
 
-DIB_STUB BitBlt,              DIB_BitBlt
+; DIB_STUB BitBlt,              DIB_BitBlt
 DIB_STUB Control,             DIB_Control
 DIB_STUB ColorInfo,           DIB_ColorInfo
 DIB_STUB GetCharWidth,        DIB_GetCharWidth
